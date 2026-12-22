@@ -14,9 +14,10 @@ MODE = sys.argv[1] if len(sys.argv) > 1 else "test"
 D = Path("data/turkiye") / MODE
 SEED = 2026
 FIRST, LAST, N_DAYS = datetime(2025, 7, 1), datetime(2026, 6, 30), 30
-N_EVENTS, PER_EVENT, QUIET_HOURS = 400, 4, 60
+N_EVENTS, PER_EVENT, QUIET_PIECES = 400, 4, 120
+QUIET_LEN = 900  # seconds; whole hours without a gap are rare
 if MODE == "smoke":
-    FIRST = LAST = datetime(2024, 3, 12); N_DAYS, N_EVENTS, QUIET_HOURS = 1, 12, 2
+    FIRST = LAST = datetime(2024, 3, 12); N_DAYS, N_EVENTS, QUIET_PIECES = 1, 12, 4
 ISC = "https://www.isc.ac.uk/cgi-bin/web-db-run?"
 KO = "http://eida.koeri.boun.edu.tr/fdsnws/"
 WIN = 120.0
@@ -105,19 +106,19 @@ def main():
             a = r.t - rng.uniform(30, 60)
             inw = lambda T: [round(x - a, 2) for x in T[(T.sta == r.sta) & (T.t > a) & (T.t < a + WIN)].t]
             recs.append(dict(kind="event", event=int(e), sta=r.sta, start=a, P=inw(P), S=inw(S), dist_km=round(r.dist_deg * 111.19, 1), etype=r.etype, day=r.day))
-    # quiet hours: no catalogued earthquake of any agency within 300 km from 5 min before to the end of the hour, and no reported pick at the station
+    # quiet pieces: no catalogued earthquake of any agency within 300 km from 5 min before to the end of the piece, and no reported pick at the station
     E = B.drop_duplicates("event"); pos = B.drop_duplicates("sta").set_index("sta")[["slat", "slon"]]
     quiet, tries = [], 0
     sl = sorted(set(P.sta))
-    while len(quiet) < QUIET_HOURS * 1.25 and tries < 20000:
+    while len(quiet) < QUIET_PIECES * 1.25 and tries < 20000:
         tries += 1
-        d = days[rng.integers(len(days))]; a = d.replace(tzinfo=__import__("datetime").timezone.utc).timestamp() + 3600 * int(rng.integers(1, 23)); s = sl[rng.integers(len(sl))]
-        near = E[(E.ot > a - 300) & (E.ot < a + 3600)]
+        d = days[rng.integers(len(days))]; a = d.replace(tzinfo=__import__("datetime").timezone.utc).timestamp() + QUIET_LEN * int(rng.integers(4, 92)); s = sl[rng.integers(len(sl))]
+        near = E[(E.ot > a - 300) & (E.ot < a + QUIET_LEN)]
         if len(near) and km(pos.slat[s], pos.slon[s], near.elat.values, near.elon.values).min() < 300: continue
-        if ((B.sta == s) & (B.t > a - 60) & (B.t < a + 3660)).any(): continue
+        if ((B.sta == s) & (B.t > a - 60) & (B.t < a + QUIET_LEN + 60)).any(): continue
         if any(q["sta"] == s and q["start"] == a for q in quiet): continue
         quiet.append(dict(kind="quiet", event=-len(quiet) - 1, sta=s, start=a, P=[], S=[], day=f"{d:%Y%m%d}"))
-    print("quiet station-hours candidates", len(quiet), "tries", tries, flush=True)
+    print("quiet quarter-hour candidates", len(quiet), "tries", tries, flush=True)
     order = sorted(recs, key=lambda r: r["start"])
     (D / "parts").mkdir(exist_ok=True)
 
@@ -125,23 +126,24 @@ def main():
         name, part, seconds = args
         f = D / "parts" / f"{name}.npz"
         if not f.exists():
+            time.sleep(1)
             st = fetch([(r["sta"], r["start"] - 2, r["start"] + seconds + 2) for r in part])
             got = {str(i): x for i, r in enumerate(part) if (x := cut(st, r["sta"], r["start"], seconds)) is not None}
             np.savez(f, **got)
         z = np.load(f)
         return [(part[int(i)], z[i]) for i in z.files]
 
-    jobs = [(f"e{i:05d}", order[i:i + 8], WIN) for i in range(0, len(order), 8)] + [(f"q{i:03d}", [r], 3600) for i, r in enumerate(quiet)]
+    jobs = [(f"e{i:05d}", order[i:i + 8], WIN) for i in range(0, len(order), 8)] + [(f"q{i:03d}", [r], QUIET_LEN) for i, r in enumerate(quiet)]
     ev, qu, t0 = [], [], time.time()
-    with ThreadPoolExecutor(3) as pool:  # three connections at most: the server is shared
+    with ThreadPoolExecutor(2) as pool:  # with five, the server began to refuse connections
         for i, got in enumerate(pool.map(job, jobs)):
             for r, x in got: (ev if r["kind"] == "event" else qu).append((r, x))
-            if i % 10 == 0: print(f"request {i + 1}/{len(jobs)} usable windows {len(ev)} quiet hours {len(qu)} {time.time() - t0:.0f}s", flush=True)
-    qu = qu[:QUIET_HOURS]
+            if i % 10 == 0: print(f"request {i + 1}/{len(jobs)} usable windows {len(ev)} quiet pieces {len(qu)} {time.time() - t0:.0f}s", flush=True)
+    qu = qu[:QUIET_PIECES]
     keep, qk = [r for r, _ in ev], [r for r, _ in qu]
     np.save(D / "events.npy", np.stack([x for _, x in ev])); np.save(D / "quiet.npy", np.stack([x for _, x in qu]))
     json.dump(dict(days=[f"{d:%Y-%m-%d}" for d in days], requested=len(recs), events=keep, quiet=qk), open(D / "records.json", "w"))
-    print("DONE", len(keep), "of", len(recs), "windows;", len({r['event'] for r in keep}), "events;", len({r['sta'] for r in keep}), "stations;", len(qk), "quiet hours", flush=True)
+    print("DONE", len(keep), "of", len(recs), "windows;", len({r['event'] for r in keep}), "events;", len({r['sta'] for r in keep}), "stations;", len(qk), "quiet pieces", flush=True)
 
 
 if __name__ == "__main__":

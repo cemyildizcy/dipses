@@ -14,12 +14,12 @@ OUT = Path(f"ml/results/turkiye-{mode}.json")
 if mode == "test" and OUT.exists(): sys.exit("The final test has already been run. Its result stands.")
 T = json.load(open("ml/results/tuned.json")); D = Path("data/turkiye") / mode; R = json.load(open(D / "records.json"))
 E = np.load(D / "events.npy"); Q = np.load(D / "quiet.npy")
-ZONE = (1000, 11900); W = 12000
+ZONE = (1000, 11900); W = 12000; NP = Q.shape[2] // W
 # noise windows for F1: 120 s pieces of the quiet hours, one for every two earthquake windows, as in dev
-nq = min(len(E) // 2, len(Q) * 30); sel = np.sort(np.random.default_rng(0).choice(len(Q) * 30, nq, replace=False))
-NW = np.stack([Q[i // 30][:, (i % 30) * W:(i % 30 + 1) * W] for i in sel]); X = np.concatenate([E, NW])
+nq = min(len(E) // 2, len(Q) * NP); sel = np.sort(np.random.default_rng(0).choice(len(Q) * NP, nq, replace=False))
+NW = np.stack([Q[i // NP][:, (i % NP) * W:(i % NP + 1) * W] for i in sel]); X = np.concatenate([E, NW])
 P = [[round(p * 100) for p in r["P"]] for r in R["events"]] + [[]] * nq; S = [[round(p * 100) for p in r["S"]] for r in R["events"]] + [[]] * nq
-groups = np.array([r["event"] for r in R["events"]] + [-1 - int(i // 30) for i in sel])
+groups = np.array([r["event"] for r in R["events"]] + [-1 - int(i // NP) for i in sel])
 hours = len(Q) * (Q.shape[2] / 100) / 3600
 
 def curves(name, x):
@@ -46,7 +46,7 @@ for name in [k for k in T if k != "stalta"] + ["stalta"]:
     strict = np.array([score_window(k, p, ZONE, False)[:3] for k, p in zip(pp, P)], float)
     m = dict(P=prf(c.sum(0)), P_strict=prf(strict.sum(0)), P_residual_s=dict(median=round(float(np.median(res)), 3), mad=round(float(np.median(np.abs(res - np.median(res)))), 3)),
              quiet_P_per_hour=sum(map(len, quiet)) / hours)
-    if sp is not None: m["S"] = prf(np.array([score_window(k, p, ZONE, False)[:3] for k, p in zip(sp, S)], float).sum(0)); m["quiet_S_per_hour"] = quiet_s / hours
+    if sp is not None: m["S"] = prf(np.array([score_window(sp[i], S[i], ZONE, False)[:3] for i in range(len(P)) if S[i] or not P[i]], float).sum(0)); m["quiet_S_per_hour"] = quiet_s / hours
     out["methods"][name] = m; detail[name] = dict(P=pp, counts=c.tolist())
 b = bootstrap(cnt, groups)
 for k in cnt: out["methods"][k]["P"]["ci95"] = np.percentile(b[k], [2.5, 97.5]).round(4).tolist()

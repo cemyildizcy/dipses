@@ -1,0 +1,10 @@
+seisbench==0.13.0
+obspy==1.5.2
+onnx
+onnxruntime==1.32.0
+onnxscript
+scipy
+pandas
+fsspec
+aiohttp
+pytest

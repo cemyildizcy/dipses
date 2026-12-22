@@ -1,6 +1,6 @@
 """Choose every threshold on INSTANCE dev earthquakes and noise. Türkiye is not touched here.
 
-Usage: python ml/tune.py checkpoints/RUN/best.pt  -> ml/results/tuned.json
+Usage: python ml/tune.py checkpoints/RUN/best.pt [dipses] [phasenet] [stalta]  -> ml/results/tuned.json
 """
 import itertools, json, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -8,8 +8,8 @@ import numpy as np, pandas as pd
 from score import score_window, prf
 
 ZONE = (1000, 11900); N_EV, N_NO = 3000, 1500
-STA, LTA = (0.3, 0.5, 1.0, 2.0), (5.0, 8.0, 10.0)
-BANDS = ((1, 10), (1, 20), (2, 12), (3, 15), (5, 20)); ON = (2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 13, 17, 22, 30); OFF = (0.3, 0.5, 0.7)
+STA, LTA = (0.3, 0.5, 1.0, 2.0), (3.0, 5.0, 8.0, 10.0)
+BANDS = ((1, 10), (1, 20), (2, 12), (3, 15), (5, 20)); ON = (2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 13, 17, 22, 30); OFF = (0.3, 0.5, 0.7, 0.85); SHIFT = (0, 10, 20, 30, 45, 60)
 PHASENETS = ("instance", "original", "stead")
 
 
@@ -36,29 +36,40 @@ def best_threshold(curve, P, onset=True, grid=np.round(np.arange(0.05, 0.96, 0.0
 
 def stalta_job(a):
     from pick import stalta, picks_trigger
-    z, P, band, sta, lta = a; r = stalta(z, band, sta, lta); best = []
-    for on, off in itertools.product(ON, OFF):
-        pk = [[k for k, _ in picks_trigger(q, on, off * on)] for q in r]
-        # triggers come late by a nearly constant time; let the baseline correct for it
-        for shift in (0, 10, 20, 30, 45, 60):
-            c, _ = total([[k - shift for k in p] for p in pk], P); best.append((prf(c), dict(band=band, sta=sta, lta=lta, on=on, off=off * on, shift=shift)))
-    return max(best, key=lambda b: b[0]["f1"])
+    file, every, band, sta, lta = a; z = np.load(file, mmap_mode="r"); P = json.load(open(file + ".json")); n = {}
+    for i in range(0, len(P), 200 * every):                               # small pieces keep memory low
+        p = P[i:i + 200 * every:every]; r = stalta(z[i:i + 200 * every:every], band, sta, lta)
+        for on, off in itertools.product(ON, OFF):
+            pk = [[k for k, _ in picks_trigger(q, on, off * on)] for q in r]
+            # triggers come late by a nearly constant time; let the baseline correct for it
+            for shift in SHIFT: n[on, off, shift] = n.get((on, off, shift), 0) + total([[k - shift for k in v] for v in pk], p)[0]
+    (on, off, shift), c = max(n.items(), key=lambda q: prf(q[1])["f1"])
+    return prf(c), dict(band=band, sta=sta, lta=lta, on=on, off=off * on, shift=shift)
 
 
 if __name__ == "__main__":
     import pick
-    t0 = time.time(); X, P, S, _ = dev_set(); print(X.shape, "dev windows", flush=True); out = {}
-    net = pick.load(sys.argv[1]); y = pick.dipses(net, X); (b, th), all_ = best_threshold(y[:, 0], P); (bs, ts), _ = best_threshold(y[:, 1], S, onset=False)
-    out["dipses"] = dict(checkpoint=sys.argv[1], p_threshold=th, dev_p=b, s_threshold=ts, dev_s=bs, sweep=[(t, round(r["f1"], 4)) for r, t in all_]); print("dipses", out["dipses"], flush=True)
-    if "--fast" in sys.argv: sys.exit()
-    for w in PHASENETS:
-        y = pick.phasenet(w, X); (b, th), _ = best_threshold(y[:, 0], P); (bs, ts), _ = best_threshold(y[:, 1], S, onset=False)
-        out[f"phasenet_{w}"] = dict(p_threshold=th, dev_p=b, s_threshold=ts, dev_s=bs); print(w, out[f"phasenet_{w}"], round(time.time() - t0), "s", flush=True)
-    # every third window is enough to rank 180 filter/window settings; the best ten are then compared on all windows
-    Z = X[:, 0]; third = slice(None, None, 3); grid = list(itertools.product(BANDS, STA, LTA))
-    with ProcessPoolExecutor(6) as ex:
-        r = sorted(ex.map(stalta_job, [(Z[third], P[third], *g) for g in grid]), key=lambda b: -b[0]["f1"])[:10]
-        top = list({(b[1]["band"], b[1]["sta"], b[1]["lta"]) for b in r})
-        r = max(ex.map(stalta_job, [(Z, P, *g) for g in top]), key=lambda b: b[0]["f1"])
-    out["stalta"] = dict(settings=r[1], dev_p=r[0], grid=dict(bands=BANDS, sta=STA, lta=LTA, on=ON, off=OFF)); print("stalta", out["stalta"], round(time.time() - t0), "s", flush=True)
-    json.dump(out, open("ml/results/tuned.json", "w"), indent=1)
+    from pathlib import Path
+    ckpt, what = sys.argv[1].replace("\\", "/"), sys.argv[2:] or ["dipses", "phasenet", "stalta"]
+    J = Path("ml/results/tuned.json"); t0 = time.time(); X, P, S, _ = dev_set()
+    # many earthquakes have no S mark; there an S pick is neither right nor wrong
+    hasS = [i for i in range(len(P)) if S[i] or not P[i]]
+
+    def save(k, v):
+        d = json.load(open(J)) if J.exists() else {}
+        d[k] = v; json.dump(d, open(J, "w"), indent=1); print(k, json.dumps(v), round(time.time() - t0), "s", flush=True)
+
+    def curves(k, y, **extra):
+        (b, th), sweep = best_threshold(y[:, 0], P); (bs, ts), _ = best_threshold(y[hasS, 1], [S[i] for i in hasS], onset=False)
+        save(k, dict(**extra, p_threshold=th, dev_p=b, s_threshold=ts, dev_s=bs, sweep=[(t, round(r["f1"], 4)) for r, t in sweep]))
+
+    if "dipses" in what: curves("dipses", pick.dipses(pick.load(ckpt), X), checkpoint=ckpt)
+    if "phasenet" in what:
+        for w in PHASENETS: curves(f"phasenet_{w}", pick.phasenet(w, X))
+    if "stalta" in what:
+        # every third window is enough to rank the 80 filter/window settings; the best ten are then compared on all windows
+        F = "data/instance/dev-z.npy"; np.save(F, X[:, 0]); json.dump(P, open(F + ".json", "w")); del X
+        with ProcessPoolExecutor(5) as ex:
+            r = sorted(ex.map(stalta_job, [(F, 3, *g) for g in itertools.product(BANDS, STA, LTA)]), key=lambda b: -b[0]["f1"])[:10]
+            r = max(ex.map(stalta_job, [(F, 1, b[1]["band"], b[1]["sta"], b[1]["lta"]) for b in r]), key=lambda b: b[0]["f1"])
+        save("stalta", dict(settings=r[1], dev_p=r[0], grid=dict(bands=BANDS, sta=STA, lta=LTA, on=ON, off=OFF, shift=SHIFT)))

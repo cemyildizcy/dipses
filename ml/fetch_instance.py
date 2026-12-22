@@ -15,8 +15,8 @@ BASE = "https://hifis-storage.desy.de/Helmholtz/HelmholtzAI/SeisBench/datasets/"
 D = Path("data/instance")
 TRACE_BYTES = 3 * 12000 * 4
 # earthquakes per split; noise traces per split
-EVENTS = {"train": 4500, "dev": 450, "test": 450}
-NOISE = {"train": 20000, "dev": 2000, "test": 2000}
+EVENTS = {"train": 4500, "dev": 450, "test": 450, "train2": 8000}      # train2: more earthquakes from the train split, for the second run
+NOISE = {"train": 20000, "dev": 2000, "test": 2000, "train2": 0}
 local = threading.local()
 
 
@@ -40,19 +40,20 @@ def main():
     rng = np.random.default_rng(20261222)
     meta = pd.read_pickle(D / "meta.pkl")
     noise = pd.read_pickle(D / "noise_meta.pkl")
-    pool = ThreadPoolExecutor(8)
-    for split in ["dev", "test", "train"]:
+    pool = ThreadPoolExecutor(6)
+    for split in ["dev", "test", "train", "train2"]:
         if (D / f"{split}.pkl").exists():
             continue
-        m = meta[meta.split == split]
+        m = meta[meta.split == split.rstrip("2")]
+        if split == "train2": m = m[~m.source_id.isin(set(pd.read_pickle(D / "train.pkl").source_id))]
         ids = np.sort(m.source_id.unique())
         ids = rng.permutation(ids)[: EVENTS[split]]
         m = m[m.source_id.isin(set(ids))].copy()
         m["kind"] = "event"
-        z = noise[noise.split == split]
+        z = noise[noise.split == split.rstrip("2")]
         # noise is ordered by time and station, so take many short runs instead of one block
         runs = rng.permutation(len(z) // 50)[: NOISE[split] // 50]
-        z = z.iloc[np.concatenate([np.arange(r * 50, r * 50 + 50) for r in np.sort(runs)])].copy()
+        z = z.iloc[np.concatenate([np.arange(0)] + [np.arange(r * 50, r * 50 + 50) for r in np.sort(runs)]).astype(int)].copy()
         z["kind"] = "noise"
         jobs = []
         for tab, name in ((m, "instancecounts"), (z, "instancenoise")):
@@ -67,7 +68,7 @@ def main():
                 if cur and (a - cur[-1][1] > 3 * TRACE_BYTES or a - cur[0][1] >= 64 * TRACE_BYTES):
                     jobs.append((name, cur)); cur = []
                 cur.append((k, a))
-            jobs.append((name, cur))
+            if cur: jobs.append((name, cur))
         rows = [(name, k) for name, c in jobs for k, _ in c]
         n = len(rows)
         out = np.lib.format.open_memmap(D / f"{split}.npy", "w+", np.float16, (n, 3, 12000))

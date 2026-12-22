@@ -21,7 +21,7 @@ def score_window(picks, P, zone, onset=True):
 def f1(tp, fp, fn): return 2 * tp / max(2 * tp + fp + fn, 1)
 
 
-def prf(c): tp, fp, fn = c; return dict(f1=f1(tp, fp, fn), precision=tp / max(tp + fp, 1), recall=tp / max(tp + fn, 1), tp=int(tp), fp=int(fp), fn=int(fn))
+def prf(c): tp, fp, fn = c; return dict(f1=float(f1(tp, fp, fn)), precision=float(tp / max(tp + fp, 1)), recall=float(tp / max(tp + fn, 1)), tp=int(tp), fp=int(fp), fn=int(fn))
 
 
 def bootstrap(counts, groups, n=5000, seed=0):

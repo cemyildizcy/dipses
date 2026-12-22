@@ -16,14 +16,15 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 ### Test protocol (written 22 December 2026, before any result on Turkish recordings)
 
 - **Test recordings.** 30 days drawn at random (seed 2026) from 1 July 2025 to 30 June 2026. From each day's ISC Bulletin (34-43 N, 24-47 E) we take P arrivals reported by ISK, which is Kandilli, at KO stations with open HHZ/HHN/HHE channels at 100 Hz. 400 earthquakes are drawn, at most 4 stations each. A recording is 120 s long and starts 30 to 60 s before the P arrival (random). Recordings with a gap in any component are dropped and counted.
-- **Quiet data.** 60 random station-hours from the same days, with no catalogued earthquake of any agency within 300 km (from 5 minutes before the hour to its end) and no reported arrival at that station.
+- **Quiet data.** 120 random station quarter-hours (30 hours) from the same days, with no catalogued earthquake of any agency within 300 km (from 5 minutes before the piece to its end) and no reported arrival at that station.
 - **Correct pick.** Within 0.5 s of the analyst's P. Each arrival can be matched once.
 - **Main measure.** F1 for P over the earthquake recordings plus one 120 s quiet piece for every two of them. From 0.5 s after the last labelled P, extra picks are not counted as false: STA/LTA cannot tell S or coda from P, and counting them would only make it look worse. The strict count, where everything counts, is also reported.
+- **S picks** are reported too, only on recordings where the analyst marked an S (and on quiet pieces). They do not decide the gate.
 - **Settings.** All thresholds, and for STA/LTA also the band, both window lengths, the off-threshold and a constant time shift, maximise the same measure on INSTANCE dev earthquakes. The checkpoint of our model is chosen by dev loss. Nothing is chosen on Turkish data.
 - **PhaseNet.** SeisBench weights `instance`, `original` and `stead`, run through SeisBench's own `annotate`. All three are reported.
 - **Uncertainty.** 5,000 bootstrap samples; earthquakes are resampled, not recordings.
 - **Pass.** The 95% interval of F1(ours) - F1(STA/LTA) lies above zero.
-- `ml/final_test.py` refuses to run a second time. One other day (12 March 2024, outside the test period) is used only to see that the code runs.
+- `ml/final_test.py` refuses to run a second time. One other day (12 March 2024, outside the test period) is used only to see that the code runs. That trial showed whole hours without a gap are rare, so "60 station-hours" became quarter-hours; and after the server began to refuse our connections, 60 hours became 30. Both changes were made before any result was seen.
 
 ## Gate 3: does it work?
 - [ ] Browser result equals the PyTorch result on fixed inputs.
