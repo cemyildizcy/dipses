@@ -27,6 +27,8 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 - **Uncertainty.** 5,000 bootstrap samples; earthquakes are resampled, not recordings.
 - **Pass.** The 95% interval of F1(ours) - F1(STA/LTA) lies above zero in part A **and** in part B.
 - **Why two parts.** At first there was only part B. The trial day (see below) gave low scores for every method, PhaseNet too. Looking at those 46 recordings showed why: routine picks of very small earthquakes are sometimes 1 to 2 s off, or lie where no wave is visible. Part A was added for trustworthy labels. We had seen the trial-day scores when we decided this, so the pass rule was made harder, not easier.
+- **What arrived.** Part A: 990 of 1,093 requested recordings, 300 earthquakes, 113 stations. Part B: 1,221 of 1,518 recordings, 395 earthquakes, 125 stations. Quiet: 98 of the 120 quarter-hours had no gap, so 24.5 hours, not 30. The rest was missing or had a gap.
+- **Frozen settings.** `checkpoints/run2` (dev loss 0.01884; `run1` had 0.01898) and `ml/results/tuned.json`, committed before the test was run.
 - `ml/turkiye_final.py` refuses to run a second time. One other day (12 March 2024, outside the test period) is used only to see that the code runs. That trial showed whole hours without a gap are rare, so "60 station-hours" became quarter-hours; and after the server began to refuse our connections, 60 hours became 30. Both changes were made before any result was seen.
 
 ## Gate 3: does it work?

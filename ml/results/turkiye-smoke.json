@@ -1,277 +1,294 @@
 {
- "run_at": "2026-12-22 14:59",
- "test_days": [
-  "2024-03-12"
- ],
- "windows_requested": 46,
- "event_windows": 46,
- "earthquakes": 12,
- "stations": 35,
- "noise_windows": 7,
- "quiet_hours": 0.25,
- "labelled_P": 46,
- "labelled_S": 12,
- "checkpoint_sha256": "5feb56d6679c8051053701d819bc189e332e8e8cbed0bf6b7e729bdec2791cbd",
- "methods": {
-  "phasenet_instance": {
-   "P": {
-    "f1": 0.3939393939393939,
-    "precision": 0.65,
-    "recall": 0.2826086956521739,
-    "tp": 13,
+ "run_at": "2026-12-22 16:15",
+ "checkpoint": "checkpoints/run2/best.pt",
+ "checkpoint_sha256": "8ec622ffc7bddabe02ede1769515439e1c5ee6a5e80380e19d670f6f2127c70b",
+ "parts": {
+  "smoke": {
+   "windows_requested": 46,
+   "event_windows": 46,
+   "earthquakes": 12,
+   "stations": 35,
+   "noise_windows": 7,
+   "labelled_P": 46,
+   "labelled_S": 12,
+   "first_day": "2024-03-12",
+   "last_day": "2024-03-12",
+   "methods": {
+    "dipses": {
+     "P": {
+      "f1": 0.3939393939393939,
+      "precision": 0.65,
+      "recall": 0.2826086956521739,
+      "tp": 13,
+      "fp": 7,
+      "fn": 33,
+      "ci95": [
+       0.2424,
+       0.5246
+      ]
+     },
+     "P_strict": {
+      "f1": 0.3291139240506329,
+      "precision": 0.3939393939393939,
+      "recall": 0.2826086956521739,
+      "tp": 13,
+      "fp": 20,
+      "fn": 33
+     },
+     "P_residual_s": {
+      "median": -0.12,
+      "mad": 0.22
+     },
+     "S": {
+      "f1": 0.5263157894736842,
+      "precision": 0.7142857142857143,
+      "recall": 0.4166666666666667,
+      "tp": 5,
+      "fp": 2,
+      "fn": 7
+     }
+    },
+    "phasenet_instance": {
+     "P": {
+      "f1": 0.3939393939393939,
+      "precision": 0.65,
+      "recall": 0.2826086956521739,
+      "tp": 13,
+      "fp": 7,
+      "fn": 33,
+      "ci95": [
+       0.2264,
+       0.5507
+      ]
+     },
+     "P_strict": {
+      "f1": 0.3291139240506329,
+      "precision": 0.3939393939393939,
+      "recall": 0.2826086956521739,
+      "tp": 13,
+      "fp": 20,
+      "fn": 33
+     },
+     "P_residual_s": {
+      "median": -0.07,
+      "mad": 0.18
+     },
+     "S": {
+      "f1": 0.5555555555555556,
+      "precision": 0.8333333333333334,
+      "recall": 0.4166666666666667,
+      "tp": 5,
+      "fp": 1,
+      "fn": 7
+     }
+    },
+    "phasenet_original": {
+     "P": {
+      "f1": 0.3333333333333333,
+      "precision": 0.55,
+      "recall": 0.2391304347826087,
+      "tp": 11,
+      "fp": 9,
+      "fn": 35,
+      "ci95": [
+       0.1613,
+       0.4935
+      ]
+     },
+     "P_strict": {
+      "f1": 0.2716049382716049,
+      "precision": 0.3142857142857143,
+      "recall": 0.2391304347826087,
+      "tp": 11,
+      "fp": 24,
+      "fn": 35
+     },
+     "P_residual_s": {
+      "median": -0.03,
+      "mad": 0.26
+     },
+     "S": {
+      "f1": 0.375,
+      "precision": 0.75,
+      "recall": 0.25,
+      "tp": 3,
+      "fp": 1,
+      "fn": 9
+     }
+    },
+    "phasenet_stead": {
+     "P": {
+      "f1": 0.26229508196721313,
+      "precision": 0.5333333333333333,
+      "recall": 0.17391304347826086,
+      "tp": 8,
+      "fp": 7,
+      "fn": 38,
+      "ci95": [
+       0.1613,
+       0.3548
+      ]
+     },
+     "P_strict": {
+      "f1": 0.23529411764705882,
+      "precision": 0.36363636363636365,
+      "recall": 0.17391304347826086,
+      "tp": 8,
+      "fp": 14,
+      "fn": 38
+     },
+     "P_residual_s": {
+      "median": 0.065,
+      "mad": 0.15
+     },
+     "S": {
+      "f1": 0.631578947368421,
+      "precision": 0.8571428571428571,
+      "recall": 0.5,
+      "tp": 6,
+      "fp": 1,
+      "fn": 6
+     }
+    },
+    "stalta": {
+     "P": {
+      "f1": 0.14285714285714285,
+      "precision": 0.4,
+      "recall": 0.08695652173913043,
+      "tp": 4,
+      "fp": 6,
+      "fn": 42,
+      "ci95": [
+       0.0364,
+       0.254
+      ]
+     },
+     "P_strict": {
+      "f1": 0.11594202898550725,
+      "precision": 0.17391304347826086,
+      "recall": 0.08695652173913043,
+      "tp": 4,
+      "fp": 19,
+      "fn": 42
+     },
+     "P_residual_s": {
+      "median": -0.13,
+      "mad": 0.265
+     }
+    }
+   },
+   "dipses_minus": {
+    "phasenet_instance": {
+     "f1": 0.0,
+     "ci95": [
+      -0.0822,
+      0.0882
+     ]
+    },
+    "phasenet_original": {
+     "f1": 0.0606,
+     "ci95": [
+      -0.0448,
+      0.1873
+     ]
+    },
+    "phasenet_stead": {
+     "f1": 0.1316,
+     "ci95": [
+      -0.025,
+      0.2601
+     ]
+    },
+    "stalta": {
+     "f1": 0.2511,
+     "ci95": [
+      0.1275,
+      0.3777
+     ]
+    }
+   },
+   "stalta_with_best_threshold_for_this_test": {
+    "on": 3,
+    "f1": 0.36923076923076925,
+    "precision": 0.631578947368421,
+    "recall": 0.2608695652173913,
+    "tp": 12,
     "fp": 7,
-    "fn": 33,
-    "ci95": [
-     0.2264,
-     0.5507
-    ]
+    "fn": 34
    },
-   "P_strict": {
-    "f1": 0.3291139240506329,
-    "precision": 0.3939393939393939,
-    "recall": 0.2826086956521739,
-    "tp": 13,
-    "fp": 20,
-    "fn": 33
-   },
-   "P_residual_s": {
-    "median": -0.07,
-    "mad": 0.18
-   },
-   "quiet_P_per_hour": 0.0,
-   "S": {
-    "f1": 0.5555555555555556,
-    "precision": 0.8333333333333334,
-    "recall": 0.4166666666666667,
-    "tp": 5,
-    "fp": 1,
-    "fn": 7
-   },
-   "quiet_S_per_hour": 0.0
-  },
+   "by_distance": [
+    {
+     "km": [
+      0,
+      50
+     ],
+     "windows": 5,
+     "dipses": 0.9091,
+     "phasenet_instance": 1.0,
+     "phasenet_original": 0.8,
+     "phasenet_stead": 0.8889,
+     "stalta": 0.8889
+    },
+    {
+     "km": [
+      50,
+      100
+     ],
+     "windows": 11,
+     "dipses": 0.375,
+     "phasenet_instance": 0.4706,
+     "phasenet_original": 0.3529,
+     "phasenet_stead": 0.1333,
+     "stalta": 0.0
+    },
+    {
+     "km": [
+      100,
+      200
+     ],
+     "windows": 27,
+     "dipses": 0.2778,
+     "phasenet_instance": 0.2222,
+     "phasenet_original": 0.2286,
+     "phasenet_stead": 0.125,
+     "stalta": 0.0
+    },
+    {
+     "km": [
+      200,
+      2000
+     ],
+     "windows": 3,
+     "dipses": 0.0,
+     "phasenet_instance": 0.0,
+     "phasenet_original": 0.0,
+     "phasenet_stead": 0.4,
+     "stalta": 0.0
+    }
+   ]
+  }
+ },
+ "quiet": {
+  "hours": 0.25,
+  "pieces": 1,
   "dipses": {
-   "P": {
-    "f1": 0.4307692307692308,
-    "precision": 0.7368421052631579,
-    "recall": 0.30434782608695654,
-    "tp": 14,
-    "fp": 5,
-    "fn": 32,
-    "ci95": [
-     0.2545,
-     0.5758
-    ]
-   },
-   "P_strict": {
-    "f1": 0.3684210526315789,
-    "precision": 0.4666666666666667,
-    "recall": 0.30434782608695654,
-    "tp": 14,
-    "fp": 16,
-    "fn": 32
-   },
-   "P_residual_s": {
-    "median": -0.13,
-    "mad": 0.215
-   },
-   "quiet_P_per_hour": 0.0,
-   "S": {
-    "f1": 0.631578947368421,
-    "precision": 0.8571428571428571,
-    "recall": 0.5,
-    "tp": 6,
-    "fp": 1,
-    "fn": 6
-   },
-   "quiet_S_per_hour": 0.0
+   "P_per_hour": 0.0,
+   "S_per_hour": 0.0
   },
-  "phasenet_original": {
-   "P": {
-    "f1": 0.3333333333333333,
-    "precision": 0.55,
-    "recall": 0.2391304347826087,
-    "tp": 11,
-    "fp": 9,
-    "fn": 35,
-    "ci95": [
-     0.1613,
-     0.4935
-    ]
-   },
-   "P_strict": {
-    "f1": 0.2716049382716049,
-    "precision": 0.3142857142857143,
-    "recall": 0.2391304347826087,
-    "tp": 11,
-    "fp": 24,
-    "fn": 35
-   },
-   "P_residual_s": {
-    "median": -0.03,
-    "mad": 0.26
-   },
-   "quiet_P_per_hour": 4.0,
-   "S": {
-    "f1": 0.375,
-    "precision": 0.75,
-    "recall": 0.25,
-    "tp": 3,
-    "fp": 1,
-    "fn": 9
-   },
-   "quiet_S_per_hour": 0.0
-  },
-  "phasenet_stead": {
-   "P": {
-    "f1": 0.26229508196721313,
-    "precision": 0.5333333333333333,
-    "recall": 0.17391304347826086,
-    "tp": 8,
-    "fp": 7,
-    "fn": 38,
-    "ci95": [
-     0.1613,
-     0.3548
-    ]
-   },
-   "P_strict": {
-    "f1": 0.23529411764705882,
-    "precision": 0.36363636363636365,
-    "recall": 0.17391304347826086,
-    "tp": 8,
-    "fp": 14,
-    "fn": 38
-   },
-   "P_residual_s": {
-    "median": 0.065,
-    "mad": 0.15
-   },
-   "quiet_P_per_hour": 0.0,
-   "S": {
-    "f1": 0.631578947368421,
-    "precision": 0.8571428571428571,
-    "recall": 0.5,
-    "tp": 6,
-    "fp": 1,
-    "fn": 6
-   },
-   "quiet_S_per_hour": 0.0
-  },
-  "stalta": {
-   "P": {
-    "f1": 0.14285714285714285,
-    "precision": 0.4,
-    "recall": 0.08695652173913043,
-    "tp": 4,
-    "fp": 6,
-    "fn": 42,
-    "ci95": [
-     0.0364,
-     0.254
-    ]
-   },
-   "P_strict": {
-    "f1": 0.11594202898550725,
-    "precision": 0.17391304347826086,
-    "recall": 0.08695652173913043,
-    "tp": 4,
-    "fp": 19,
-    "fn": 42
-   },
-   "P_residual_s": {
-    "median": -0.13,
-    "mad": 0.265
-   },
-   "quiet_P_per_hour": 4.0
-  }
- },
- "difference_to_dipses": {
   "phasenet_instance": {
-   "f1": 0.03682983682983687,
-   "ci95": [
-    -0.0476,
-    0.118
-   ]
+   "P_per_hour": 0.0,
+   "S_per_hour": 0.0
   },
   "phasenet_original": {
-   "f1": 0.09743589743589748,
-   "ci95": [
-    0.0108,
-    0.2163
-   ]
+   "P_per_hour": 4.0,
+   "S_per_hour": 0.0
   },
   "phasenet_stead": {
-   "f1": 0.16847414880201766,
-   "ci95": [
-    0.0,
-    0.3204
-   ]
+   "P_per_hour": 0.0,
+   "S_per_hour": 0.0
   },
   "stalta": {
-   "f1": 0.28791208791208794,
-   "ci95": [
-    0.1329,
-    0.4543
-   ]
+   "P_per_hour": 4.0
   }
- },
- "stalta_best_possible_threshold_on_test": {
-  "on": 3,
-  "f1": 0.36923076923076925,
-  "precision": 0.631578947368421,
-  "recall": 0.2608695652173913,
-  "tp": 12,
-  "fp": 7,
-  "fn": 34
- },
- "by_distance": [
-  {
-   "km": [
-    0,
-    50
-   ],
-   "windows": 5,
-   "phasenet_instance": 1.0,
-   "dipses": 1.0,
-   "phasenet_original": 0.8,
-   "phasenet_stead": 0.8889,
-   "stalta": 0.8889
-  },
-  {
-   "km": [
-    50,
-    100
-   ],
-   "windows": 11,
-   "phasenet_instance": 0.4706,
-   "dipses": 0.3529,
-   "phasenet_original": 0.3529,
-   "phasenet_stead": 0.1333,
-   "stalta": 0.0
-  },
-  {
-   "km": [
-    100,
-    200
-   ],
-   "windows": 27,
-   "phasenet_instance": 0.2222,
-   "dipses": 0.3429,
-   "phasenet_original": 0.2286,
-   "phasenet_stead": 0.125,
-   "stalta": 0.0
-  },
-  {
-   "km": [
-    200,
-    2000
-   ],
-   "windows": 3,
-   "phasenet_instance": 0.0,
-   "dipses": 0.0,
-   "phasenet_original": 0.0,
-   "phasenet_stead": 0.4,
-   "stalta": 0.0
-  }
- ]
+ }
 }
