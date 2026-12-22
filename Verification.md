@@ -3,8 +3,15 @@
 Write the result of each gate here, with numbers and dates. A failed gate is a valid result: stop there, write down why, and report it.
 
 ## Gate 1: may we?
-- [ ] Terms of the station data and of each training set read and quoted with links. Showing recent waveforms with citation on a free, non-commercial page is allowed, or nothing in the terms forbids it.
-- [ ] Data arrives reliably: five stations polled every minute for 20 minutes, delay and gaps recorded.
+- [x] Terms of the station data and of each training set read and quoted with links. Showing recent waveforms with citation on a free, non-commercial page is allowed, or nothing in the terms forbids it.
+- [x] Data arrives reliably: five stations polled every minute for 20 minutes, delay and gaps recorded.
+
+### Result (22 December 2026): passed
+
+- **Terms.** Quoted with links in `docs/data-terms.md`. Showing recent waveforms with the source named is allowed on a free, non-commercial page; commercial use needs written permission of the university.
+- **Clean poll**, 13:15 to 13:34 UTC, stations SVRH, ISK, BODT, KMRS and VANB, once a minute (`ml/results/gate1-polling.csv`): 100 of 100 requests answered, all three components every time, no gaps. The newest sample was 295 to 310 s old (station medians 297 to 298 s). A request took 3 to 4 s in the median, 11.4 s at worst.
+- **Earlier poll on a busy line**, 11:05 to 11:24 UTC (`ml/results/gate1-polling-busy-line.csv`): 94 of 100 answered, 6 connection errors, up to 31.7 s for a request, 3 gaps (15 s at most in one answer), all at VANB. Our own downloads were running during part of it, so it does not measure the server fairly, but the website must survive days like that.
+- **Limit of this test.** Two 20-minute polls on one day say nothing about nights, weeks or a large earthquake, when the server may be busiest.
 
 ## Gate 2: is it good enough?
 - [x] Test protocol written down before the final run: tolerance for a correct P pick is 0.5 s, thresholds chosen on validation data.
