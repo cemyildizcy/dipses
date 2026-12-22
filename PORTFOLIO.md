@@ -1,6 +1,6 @@
 # For the portfolio page
 
-State on 22 December 2026. Not published yet.
+State on 22 December 2026. Published at https://dipses.cemyildiz.net.
 
 ## Facts, each with its proof
 
