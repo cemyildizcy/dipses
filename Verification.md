@@ -7,11 +7,11 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 - [ ] Data arrives reliably: five stations polled every minute for 20 minutes, delay and gaps recorded.
 
 ## Gate 2: is it good enough?
-- [ ] Test protocol written down before the final run: tolerance for a correct P pick is 0.5 s, thresholds chosen on validation data.
-- [ ] The final test is run once.
-- [ ] On the Türkiye test set the model has a clearly higher F1 for P picks than STA/LTA (the 95% interval of the difference, resampled by earthquake, stays above zero).
-- [ ] False picks per hour on quiet station data are reported for all three methods.
-- [ ] PhaseNet's result is reported even though it may well be better than ours.
+- [x] Test protocol written down before the final run: tolerance for a correct P pick is 0.5 s, thresholds chosen on validation data.
+- [x] The final test is run once.
+- [x] On the Türkiye test set the model has a clearly higher F1 for P picks than STA/LTA (the 95% interval of the difference, resampled by earthquake, stays above zero).
+- [x] False picks per hour on quiet station data are reported for all three methods.
+- [x] PhaseNet's result is reported even though it may well be better than ours.
 
 ### Test protocol (written 22 December 2026, before any result on Turkish recordings)
 
@@ -30,6 +30,22 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 - **What arrived.** Part A: 990 of 1,093 requested recordings, 300 earthquakes, 113 stations. Part B: 1,221 of 1,518 recordings, 395 earthquakes, 125 stations. Quiet: 98 of the 120 quarter-hours had no gap, so 24.5 hours, not 30. The rest was missing or had a gap.
 - **Frozen settings.** `checkpoints/run2` (dev loss 0.01884; `run1` had 0.01898) and `ml/results/tuned.json`, committed before the test was run.
 - `ml/turkiye_final.py` refuses to run a second time. One other day (12 March 2024, outside the test period) is used only to see that the code runs. That trial showed whole hours without a gap are rare, so "60 station-hours" became quarter-hours; and after the server began to refuse our connections, 60 hours became 30. Both changes were made before any result was seen.
+
+### Result (run once, 2026-12-22 16:16): passed
+
+| Method | A: F1 (95% interval) | A: precision / recall | B: F1 (95% interval) | B: precision / recall | False P per quiet hour |
+| --- | --- | --- | --- | --- | --- |
+| Dipses (ours) | 0.570 (0.534 to 0.607) | 0.706 / 0.478 | 0.606 (0.577 to 0.634) | 0.777 / 0.497 | 1.14 |
+| PhaseNet `instance` | 0.560 (0.525 to 0.595) | 0.664 / 0.484 | 0.593 (0.564 to 0.621) | 0.761 / 0.486 | 1.84 |
+| PhaseNet `original` | 0.540 (0.504 to 0.575) | 0.696 / 0.441 | 0.518 (0.487 to 0.547) | 0.730 / 0.401 | 2.82 |
+| PhaseNet `stead` | 0.449 (0.413 to 0.486) | 0.607 / 0.356 | 0.417 (0.386 to 0.447) | 0.653 / 0.306 | 2.82 |
+| STA/LTA, tuned | 0.459 (0.423 to 0.494) | 0.664 / 0.351 | 0.416 (0.384 to 0.447) | 0.701 / 0.296 | 3.47 |
+
+- **Ours minus STA/LTA:** A +0.111 (+0.080 to +0.144), B +0.190 (+0.161 to +0.219). Above zero in both parts, so the gate is passed.
+- **Ours minus the best PhaseNet (`instance`):** A +0.010 (-0.006 to +0.027), B +0.013 (-0.002 to +0.027). Both intervals contain zero: we cannot say ours is better.
+- **The weak side:** the model finds only about half of the analysts' P arrivals (recall 0.478 and 0.497). It is worse with distance; the numbers are in `by_distance`.
+- Given the best trigger level for this very test, STA/LTA reaches 0.459 (A) and 0.427 (B), still below ours.
+- Quiet data: 24.5 hours. Everything, with the strict count and S picks: `ml/results/turkiye-test.json`.
 
 ## Gate 3: does it work?
 - [ ] Browser result equals the PyTorch result on fixed inputs.

@@ -1,0 +1,558 @@
+{
+ "run_at": "2026-12-22 16:16",
+ "checkpoint": "checkpoints/run2/best.pt",
+ "checkpoint_sha256": "8ec622ffc7bddabe02ede1769515439e1c5ee6a5e80380e19d670f6f2127c70b",
+ "parts": {
+  "reviewed": {
+   "windows_requested": 1093,
+   "event_windows": 990,
+   "earthquakes": 300,
+   "stations": 113,
+   "noise_windows": 495,
+   "labelled_P": 991,
+   "labelled_S": 146,
+   "first_day": "2023-12-01",
+   "last_day": "2024-11-30",
+   "methods": {
+    "dipses": {
+     "P": {
+      "f1": 0.5703971119133574,
+      "precision": 0.706408345752608,
+      "recall": 0.4783047426841574,
+      "tp": 474,
+      "fp": 197,
+      "fn": 517,
+      "ci95": [
+       0.5345,
+       0.6074
+      ]
+     },
+     "P_strict": {
+      "f1": 0.5110512129380054,
+      "precision": 0.5486111111111112,
+      "recall": 0.4783047426841574,
+      "tp": 474,
+      "fp": 390,
+      "fn": 517
+     },
+     "P_residual_s": {
+      "median": -0.01,
+      "mad": 0.16
+     },
+     "S": {
+      "f1": 0.5022026431718062,
+      "precision": 0.7037037037037037,
+      "recall": 0.3904109589041096,
+      "tp": 57,
+      "fp": 24,
+      "fn": 89
+     }
+    },
+    "phasenet_instance": {
+     "P": {
+      "f1": 0.5600933488914819,
+      "precision": 0.6639004149377593,
+      "recall": 0.4843592330978809,
+      "tp": 480,
+      "fp": 243,
+      "fn": 511,
+      "ci95": [
+       0.5247,
+       0.595
+      ]
+     },
+     "P_strict": {
+      "f1": 0.5063291139240507,
+      "precision": 0.5303867403314917,
+      "recall": 0.4843592330978809,
+      "tp": 480,
+      "fp": 425,
+      "fn": 511
+     },
+     "P_residual_s": {
+      "median": -0.02,
+      "mad": 0.17
+     },
+     "S": {
+      "f1": 0.47413793103448276,
+      "precision": 0.6395348837209303,
+      "recall": 0.3767123287671233,
+      "tp": 55,
+      "fp": 31,
+      "fn": 91
+     }
+    },
+    "phasenet_original": {
+     "P": {
+      "f1": 0.5398394070413836,
+      "precision": 0.695859872611465,
+      "recall": 0.4409687184661958,
+      "tp": 437,
+      "fp": 191,
+      "fn": 554,
+      "ci95": [
+       0.5038,
+       0.575
+      ]
+     },
+     "P_strict": {
+      "f1": 0.4765539803707743,
+      "precision": 0.5183867141162515,
+      "recall": 0.4409687184661958,
+      "tp": 437,
+      "fp": 406,
+      "fn": 554
+     },
+     "P_residual_s": {
+      "median": 0.04,
+      "mad": 0.15
+     },
+     "S": {
+      "f1": 0.39316239316239315,
+      "precision": 0.5227272727272727,
+      "recall": 0.3150684931506849,
+      "tp": 46,
+      "fp": 42,
+      "fn": 100
+     }
+    },
+    "phasenet_stead": {
+     "P": {
+      "f1": 0.4488239033693579,
+      "precision": 0.6065292096219931,
+      "recall": 0.3562058526740666,
+      "tp": 353,
+      "fp": 229,
+      "fn": 638,
+      "ci95": [
+       0.4126,
+       0.4863
+      ]
+     },
+     "P_strict": {
+      "f1": 0.4104651162790698,
+      "precision": 0.4842249657064472,
+      "recall": 0.3562058526740666,
+      "tp": 353,
+      "fp": 376,
+      "fn": 638
+     },
+     "P_residual_s": {
+      "median": -0.03,
+      "mad": 0.16
+     },
+     "S": {
+      "f1": 0.53125,
+      "precision": 0.6181818181818182,
+      "recall": 0.4657534246575342,
+      "tp": 68,
+      "fp": 42,
+      "fn": 78
+     }
+    },
+    "stalta": {
+     "P": {
+      "f1": 0.4594059405940594,
+      "precision": 0.6641221374045801,
+      "recall": 0.3511604439959637,
+      "tp": 348,
+      "fp": 176,
+      "fn": 643,
+      "ci95": [
+       0.4235,
+       0.494
+      ]
+     },
+     "P_strict": {
+      "f1": 0.3983972524327418,
+      "precision": 0.4603174603174603,
+      "recall": 0.3511604439959637,
+      "tp": 348,
+      "fp": 408,
+      "fn": 643
+     },
+     "P_residual_s": {
+      "median": -0.145,
+      "mad": 0.205
+     }
+    }
+   },
+   "dipses_minus": {
+    "phasenet_instance": {
+     "f1": 0.0103,
+     "ci95": [
+      -0.0065,
+      0.0268
+     ]
+    },
+    "phasenet_original": {
+     "f1": 0.0306,
+     "ci95": [
+      0.0055,
+      0.0557
+     ]
+    },
+    "phasenet_stead": {
+     "f1": 0.1216,
+     "ci95": [
+      0.0905,
+      0.1524
+     ]
+    },
+    "stalta": {
+     "f1": 0.111,
+     "ci95": [
+      0.0797,
+      0.1438
+     ]
+    }
+   },
+   "stalta_with_best_threshold_for_this_test": {
+    "on": 4,
+    "f1": 0.4594059405940594,
+    "precision": 0.6641221374045801,
+    "recall": 0.3511604439959637,
+    "tp": 348,
+    "fp": 176,
+    "fn": 643
+   },
+   "by_distance": [
+    {
+     "km": [
+      0,
+      50
+     ],
+     "windows": 48,
+     "dipses": 0.8696,
+     "phasenet_instance": 0.8817,
+     "phasenet_original": 0.8571,
+     "phasenet_stead": 0.8276,
+     "stalta": 0.7692
+    },
+    {
+     "km": [
+      50,
+      100
+     ],
+     "windows": 125,
+     "dipses": 0.8,
+     "phasenet_instance": 0.7848,
+     "phasenet_original": 0.7753,
+     "phasenet_stead": 0.7336,
+     "stalta": 0.6545
+    },
+    {
+     "km": [
+      100,
+      200
+     ],
+     "windows": 451,
+     "dipses": 0.5808,
+     "phasenet_instance": 0.565,
+     "phasenet_original": 0.5893,
+     "phasenet_stead": 0.4641,
+     "stalta": 0.5086
+    },
+    {
+     "km": [
+      200,
+      2000
+     ],
+     "windows": 366,
+     "dipses": 0.4159,
+     "phasenet_instance": 0.4356,
+     "phasenet_original": 0.3539,
+     "phasenet_stead": 0.2595,
+     "stalta": 0.2727
+    }
+   ]
+  },
+  "test": {
+   "windows_requested": 1518,
+   "event_windows": 1221,
+   "earthquakes": 395,
+   "stations": 125,
+   "noise_windows": 610,
+   "labelled_P": 1345,
+   "labelled_S": 302,
+   "first_day": "2025-07-09",
+   "last_day": "2026-06-11",
+   "methods": {
+    "dipses": {
+     "P": {
+      "f1": 0.6059496567505721,
+      "precision": 0.7769953051643192,
+      "recall": 0.4966241560390098,
+      "tp": 662,
+      "fp": 190,
+      "fn": 671,
+      "ci95": [
+       0.5769,
+       0.6336
+      ]
+     },
+     "P_strict": {
+      "f1": 0.5386493083807974,
+      "precision": 0.5884444444444444,
+      "recall": 0.4966241560390098,
+      "tp": 662,
+      "fp": 463,
+      "fn": 671
+     },
+     "P_residual_s": {
+      "median": 0.04,
+      "mad": 0.15
+     },
+     "S": {
+      "f1": 0.6261510128913443,
+      "precision": 0.6938775510204082,
+      "recall": 0.5704697986577181,
+      "tp": 170,
+      "fp": 75,
+      "fn": 128
+     }
+    },
+    "phasenet_instance": {
+     "P": {
+      "f1": 0.5934065934065934,
+      "precision": 0.7614571092831962,
+      "recall": 0.48612153038259565,
+      "tp": 648,
+      "fp": 203,
+      "fn": 685,
+      "ci95": [
+       0.5639,
+       0.621
+      ]
+     },
+     "P_strict": {
+      "f1": 0.5326757090012331,
+      "precision": 0.5890909090909091,
+      "recall": 0.48612153038259565,
+      "tp": 648,
+      "fp": 452,
+      "fn": 685
+     },
+     "P_residual_s": {
+      "median": 0.02,
+      "mad": 0.16
+     },
+     "S": {
+      "f1": 0.5697674418604651,
+      "precision": 0.6743119266055045,
+      "recall": 0.49328859060402686,
+      "tp": 147,
+      "fp": 71,
+      "fn": 151
+     }
+    },
+    "phasenet_original": {
+     "P": {
+      "f1": 0.5179090029041626,
+      "precision": 0.7298772169167803,
+      "recall": 0.4013503375843961,
+      "tp": 535,
+      "fp": 198,
+      "fn": 798,
+      "ci95": [
+       0.4871,
+       0.5475
+      ]
+     },
+     "P_strict": {
+      "f1": 0.4493910121797564,
+      "precision": 0.5104961832061069,
+      "recall": 0.4013503375843961,
+      "tp": 535,
+      "fp": 513,
+      "fn": 798
+     },
+     "P_residual_s": {
+      "median": 0.08,
+      "mad": 0.15
+     },
+     "S": {
+      "f1": 0.5293072824156305,
+      "precision": 0.5622641509433962,
+      "recall": 0.5,
+      "tp": 149,
+      "fp": 116,
+      "fn": 149
+     }
+    },
+    "phasenet_stead": {
+     "P": {
+      "f1": 0.4167517875383044,
+      "precision": 0.6528,
+      "recall": 0.30607651912978245,
+      "tp": 408,
+      "fp": 217,
+      "fn": 925,
+      "ci95": [
+       0.3864,
+       0.447
+      ]
+     },
+     "P_strict": {
+      "f1": 0.383638928067701,
+      "precision": 0.5138539042821159,
+      "recall": 0.30607651912978245,
+      "tp": 408,
+      "fp": 386,
+      "fn": 925
+     },
+     "P_residual_s": {
+      "median": 0.01,
+      "mad": 0.15
+     },
+     "S": {
+      "f1": 0.512396694214876,
+      "precision": 0.6666666666666666,
+      "recall": 0.4161073825503356,
+      "tp": 124,
+      "fp": 62,
+      "fn": 174
+     }
+    },
+    "stalta": {
+     "P": {
+      "f1": 0.4158311345646438,
+      "precision": 0.701067615658363,
+      "recall": 0.2955738934733683,
+      "tp": 394,
+      "fp": 168,
+      "fn": 939,
+      "ci95": [
+       0.3843,
+       0.4472
+      ]
+     },
+     "P_strict": {
+      "f1": 0.36330106039649607,
+      "precision": 0.47129186602870815,
+      "recall": 0.2955738934733683,
+      "tp": 394,
+      "fp": 442,
+      "fn": 939
+     },
+     "P_residual_s": {
+      "median": -0.07,
+      "mad": 0.21
+     }
+    }
+   },
+   "dipses_minus": {
+    "phasenet_instance": {
+     "f1": 0.0125,
+     "ci95": [
+      -0.0018,
+      0.0271
+     ]
+    },
+    "phasenet_original": {
+     "f1": 0.088,
+     "ci95": [
+      0.0664,
+      0.1087
+     ]
+    },
+    "phasenet_stead": {
+     "f1": 0.1892,
+     "ci95": [
+      0.1623,
+      0.2161
+     ]
+    },
+    "stalta": {
+     "f1": 0.1901,
+     "ci95": [
+      0.1613,
+      0.219
+     ]
+    }
+   },
+   "stalta_with_best_threshold_for_this_test": {
+    "on": 3.5,
+    "f1": 0.4265103697024346,
+    "precision": 0.5344632768361582,
+    "recall": 0.3548387096774194,
+    "tp": 473,
+    "fp": 412,
+    "fn": 860
+   },
+   "by_distance": [
+    {
+     "km": [
+      0,
+      50
+     ],
+     "windows": 174,
+     "dipses": 0.8347,
+     "phasenet_instance": 0.8161,
+     "phasenet_original": 0.809,
+     "phasenet_stead": 0.7222,
+     "stalta": 0.7256
+    },
+    {
+     "km": [
+      50,
+      100
+     ],
+     "windows": 422,
+     "dipses": 0.6309,
+     "phasenet_instance": 0.6533,
+     "phasenet_original": 0.5916,
+     "phasenet_stead": 0.4622,
+     "stalta": 0.4512
+    },
+    {
+     "km": [
+      100,
+      200
+     ],
+     "windows": 591,
+     "dipses": 0.5239,
+     "phasenet_instance": 0.4984,
+     "phasenet_original": 0.3877,
+     "phasenet_stead": 0.2941,
+     "stalta": 0.3037
+    },
+    {
+     "km": [
+      200,
+      2000
+     ],
+     "windows": 34,
+     "dipses": 0.3721,
+     "phasenet_instance": 0.3478,
+     "phasenet_original": 0.1622,
+     "phasenet_stead": 0.2,
+     "stalta": 0.2051
+    }
+   ]
+  }
+ },
+ "quiet": {
+  "hours": 24.5,
+  "pieces": 98,
+  "dipses": {
+   "P_per_hour": 1.143,
+   "S_per_hour": 0.408
+  },
+  "phasenet_instance": {
+   "P_per_hour": 1.837,
+   "S_per_hour": 0.776
+  },
+  "phasenet_original": {
+   "P_per_hour": 2.816,
+   "S_per_hour": 1.061
+  },
+  "phasenet_stead": {
+   "P_per_hour": 2.816,
+   "S_per_hour": 0.245
+  },
+  "stalta": {
+   "P_per_hour": 3.469
+  }
+ }
+}
