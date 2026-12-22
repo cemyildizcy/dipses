@@ -2,7 +2,6 @@ import { latest } from "@/lib/koeri";
 import { isStation } from "@/lib/stations";
 
 export const runtime = "nodejs";
-export const preferredRegion = "fra1";       // one region near Türkiye, so the cache is shared
 export const maxDuration = 20;
 
 export async function GET(_: Request, { params }: { params: Promise<{ code: string }> }) {
