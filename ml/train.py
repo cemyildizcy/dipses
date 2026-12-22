@@ -8,9 +8,9 @@ import numpy as np, pandas as pd, torch, torch.nn.functional as F
 from model import Dipses, N
 
 RUN = sys.argv[1]; STEPS = int(sys.argv[2]) if len(sys.argv) > 2 else 20000
-cfg = dict(bs=256, lr=2e-3, wd=1e-2, sigma=10.0, noise=0.4, stack=0.15, drop=0.1, seed=1)
+cfg = dict(bs=256, lr=2e-3, wd=1e-2, sigma=10.0, noise=0.4, stack=0.15, drop=0.1, seed=1, data="train")
 for a in sys.argv[3:]:
-    k, v = a.split("="); cfg[k] = type(cfg[k])(float(v)) if not isinstance(cfg[k], int) else int(v)
+    k, v = a.split("="); cfg[k] = type(cfg[k])(v)
 OUT = Path("checkpoints") / RUN; OUT.mkdir(parents=True, exist_ok=True)
 dev_ = "cuda"
 torch.manual_seed(cfg["seed"])
@@ -18,7 +18,9 @@ torch.manual_seed(cfg["seed"])
 
 class Split:
     def __init__(s, name):
-        s.x = np.load(f"data/instance/{name}.npy", mmap_mode="r"); t = pd.read_pickle(f"data/instance/{name}.pkl")
+        names = name.split("+"); s.xs = [np.load(f"data/instance/{n}.npy", mmap_mode="r") for n in names]
+        t = pd.concat([pd.read_pickle(f"data/instance/{n}.pkl") for n in names], ignore_index=True)
+        s.at = [(k, i) for k, x in enumerate(s.xs) for i in range(len(x))]; assert len(s.at) == len(t)
         s.ev = np.flatnonzero(t.kind == "event"); s.no = np.flatnonzero(t.kind == "noise")
         s.p = t.trace_P_arrival_sample.fillna(-1).values.astype(int); s.s = t.trace_S_arrival_sample.fillna(-1).values.astype(int)
 
@@ -36,7 +38,8 @@ class Split:
         a = min(a, 12000 - N)
         # before the start of the recording the noise is mirrored, so P can also sit late in the window
         w = np.abs(np.arange(a, a + N)) if a < 0 else slice(a, a + N)
-        return s.x[i][:, w], p - a if p >= 0 else -9999, q - a if q >= 0 else -9999
+        k, j = s.at[i]
+        return s.xs[k][j][:, w], p - a if p >= 0 else -9999, q - a if q >= 0 else -9999
 
     def batch(s, n, rng):
         nn = int(n * 0.2); ids = np.concatenate([rng.choice(s.ev, n - nn), rng.choice(s.no, nn)])
@@ -80,7 +83,7 @@ def loss_fn(logit, y, m): return (-(y * F.log_softmax(logit.float(), 1)).sum(1) 
 
 
 def main():
-    tr, dv = Split("train"), Split("dev")
+    tr, dv = Split(cfg["data"]), Split("dev")
     q = queue.Queue(12)
     def feed(seed):
         rng = np.random.default_rng([cfg["seed"], seed])

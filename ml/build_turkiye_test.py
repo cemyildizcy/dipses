@@ -1,7 +1,8 @@
 """Build the Türkiye test set: KO recordings with arrival times picked by Kandilli analysts (reporter ISK) in the ISC Bulletin.
 
 Nothing here is used for training or for choosing a setting. Stages: bulletin -> select -> waveforms.
-Usage: python ml/build_turkiye_test.py [test|smoke]
+Usage: python ml/build_turkiye_test.py [test|reviewed|smoke]
+`test`: everyday small earthquakes, routine picks, plus the quiet pieces. `reviewed`: earthquakes re-checked by the ISC, arrivals that fit the location.
 `smoke` is one day outside the test period, used only to check that the code runs.
 """
 import io, json, sys, time, urllib.parse, urllib.request
@@ -18,16 +19,20 @@ N_EVENTS, PER_EVENT, QUIET_PIECES = 400, 4, 120
 QUIET_LEN = 900  # seconds; whole hours without a gap are rare
 if MODE == "smoke":
     FIRST = LAST = datetime(2024, 3, 12); N_DAYS, N_EVENTS, QUIET_PIECES = 1, 12, 4
+REVIEW = MODE == "reviewed"
+if REVIEW:
+    FIRST, LAST, N_DAYS, N_EVENTS, QUIET_PIECES = datetime(2023, 12, 1), datetime(2024, 11, 30), 366, 300, 0
+MAX_RES = 1.0  # seconds between the reported arrival and the one computed from the reviewed location
 ISC = "https://www.isc.ac.uk/cgi-bin/web-db-run?"
 KO = "http://eida.koeri.boun.edu.tr/fdsnws/"
 WIN = 120.0
 
 
-def bulletin(day):
+def bulletin(day, days=1):
     f = D / f"isc-{day:%Y%m%d}.csv"
     if not f.exists():
-        e = day + timedelta(days=1)
-        q = dict(iscreview="", out_format="CSV", ttime="on", stnsearch="GLOBAL", searchshape="RECT", bot_lat=34, top_lat=43, left_lon=24, right_lon=47,
+        e = day + timedelta(days=days)
+        q = dict(iscreview="on" if REVIEW else "", out_format="CSV", ttime="on", stnsearch="GLOBAL", searchshape="RECT", bot_lat=34, top_lat=43, left_lon=24, right_lon=47,
                  start_year=day.year, start_month=day.month, start_day=day.day, start_time="00:00:00",
                  end_year=e.year, end_month=e.month, end_day=e.day, end_time="00:00:00", request="STNARRIVALS")
         for k in range(4):
@@ -43,9 +48,9 @@ def bulletin(day):
         if len(c) < 25 or not c[0].isdigit():
             continue
         try:
-            rows.append(dict(event=int(c[0]), etype=c[1], reporter=c[2], sta=c[3], dist_deg=float(c[9]), phase=c[12],
+            rows.append(dict(event=int(c[0]), etype=c[1], reporter=c[2], sta=c[3], dist_deg=float(c[9]), phase=c[12], res=float(c[15]) if c[15] else np.nan, tdef=c[16] == "True",
                              t=obspy.UTCDateTime(c[13] + "T" + c[14]).timestamp, ot=obspy.UTCDateTime(c[20] + "T" + c[21]).timestamp,
-                             elat=float(c[22]), elon=float(c[23]), slat=float(c[5]), slon=float(c[6]), day=f"{day:%Y%m%d}"))
+                             elat=float(c[22]), elon=float(c[23]), slat=float(c[5]), slon=float(c[6]), day=c[20].replace("-", "")))
         except Exception:
             pass
     return pd.DataFrame(rows)
@@ -89,12 +94,14 @@ def main():
     span = (LAST - FIRST).days + 1
     days = [FIRST + timedelta(days=int(i)) for i in np.sort(rng.choice(span, N_DAYS, replace=False))]
     with ThreadPoolExecutor(2) as p:
-        B = pd.concat(p.map(bulletin, days), ignore_index=True)
+        if REVIEW: B = pd.concat(p.map(lambda d: bulletin(d, 10), days[::10]), ignore_index=True)
+        else: B = pd.concat(p.map(bulletin, days), ignore_index=True)
     ch = pd.read_csv(io.StringIO(urllib.request.urlopen(KO + "station/1/query?network=KO&level=channel&channel=HHZ,HHN,HHE&format=text", timeout=90).read().decode()), sep="|")
     ch.columns = [c.strip("# ") for c in ch.columns]
     ch = ch[(ch.SampleRate == 100)]
     n3 = ch.groupby("Station").Channel.nunique(); stations = set(n3[n3 == 3].index)
     k = B[(B.reporter == "ISK") & B.sta.isin(stations)].drop_duplicates(["event", "sta", "phase", "t"])
+    if REVIEW: k = k[k.tdef & (k.res.abs() <= MAX_RES)]
     P = k[k.phase.isin(["P", "Pg", "Pn", "Pb"])].sort_values("t").drop_duplicates(["event", "sta"])
     S = k[k.phase.isin(["S", "Sg", "Sn", "Sb"])].sort_values("t").drop_duplicates(["event", "sta"])
     ev = np.sort(P.event.unique()); pick = rng.permutation(ev)[:N_EVENTS]
@@ -141,7 +148,7 @@ def main():
             if i % 10 == 0: print(f"request {i + 1}/{len(jobs)} usable windows {len(ev)} quiet pieces {len(qu)} {time.time() - t0:.0f}s", flush=True)
     qu = qu[:QUIET_PIECES]
     keep, qk = [r for r, _ in ev], [r for r, _ in qu]
-    np.save(D / "events.npy", np.stack([x for _, x in ev])); np.save(D / "quiet.npy", np.stack([x for _, x in qu]))
+    np.save(D / "events.npy", np.stack([x for _, x in ev])); qu and np.save(D / "quiet.npy", np.stack([x for _, x in qu]))
     json.dump(dict(days=[f"{d:%Y-%m-%d}" for d in days], requested=len(recs), events=keep, quiet=qk), open(D / "records.json", "w"))
     print("DONE", len(keep), "of", len(recs), "windows;", len({r['event'] for r in keep}), "events;", len({r['sta'] for r in keep}), "stations;", len(qk), "quiet pieces", flush=True)
 

@@ -28,7 +28,7 @@ def total(picks, P, onset=True, zone=ZONE):
     return c, res
 
 
-def best_threshold(curve, P, onset=True, grid=np.round(np.arange(0.05, 0.96, 0.05), 2)):
+def best_threshold(curve, P, onset=True, grid=(0.01, 0.02, 0.03, *np.round(np.arange(0.05, 0.96, 0.05), 2))):
     from pick import picks_peaks
     r = [(prf(total([[k for k, _ in picks_peaks(c, t)] for c in curve], P, onset)[0]), float(t)) for t in grid]
     return max(r, key=lambda a: a[0]["f1"]), r
@@ -65,7 +65,7 @@ if __name__ == "__main__":
 
     if "dipses" in what: curves("dipses", pick.dipses(pick.load(ckpt), X), checkpoint=ckpt)
     if "phasenet" in what:
-        for w in PHASENETS: curves(f"phasenet_{w}", pick.phasenet(w, X))
+        for w in PHASENETS if len(what) == 1 or "-" not in what[-1] else what[-1][1:].split(","): curves(f"phasenet_{w}", pick.phasenet(w, X))
     if "stalta" in what:
         # every third window is enough to rank the 80 filter/window settings; the best ten are then compared on all windows
         F = "data/instance/dev-z.npy"; np.save(F, X[:, 0]); json.dump(P, open(F + ".json", "w")); del X
