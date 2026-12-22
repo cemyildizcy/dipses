@@ -1,0 +1,189 @@
+{
+ "round1": {
+  "station": "NURH",
+  "start": "2024-10-23T07:19:00.071600Z",
+  "seconds": 120,
+  "analystP": [
+   39.03
+  ],
+  "analystS": [
+   45.03
+  ],
+  "distanceKm": 40.0,
+  "stalta": [
+   38.77,
+   45.52
+  ],
+  "source": {
+   "part": "reviewed",
+   "index": 868
+  },
+  "town": "Nurhak, Kahramanmaras, Turkiye",
+  "lat": 37.9693,
+  "lon": 37.4363
+ },
+ "round2": {
+  "station": "TVSB",
+  "start": "2025-10-14T07:16:24.323600Z",
+  "seconds": 120,
+  "analystP": [
+   52.58
+  ],
+  "analystS": [
+   58.98
+  ],
+  "distanceKm": 50.0,
+  "stalta": [
+   59.24
+  ],
+  "source": {
+   "part": "test",
+   "index": 428
+  },
+  "town": "Tavsanli, Kutahya, Turkiye",
+  "lat": 39.4497,
+  "lon": 29.4615
+ },
+ "round3": {
+  "station": "ANTB",
+  "start": "2024-05-10T04:03:58.183700Z",
+  "seconds": 120,
+  "analystP": [
+   47.42
+  ],
+  "analystS": [],
+  "distanceKm": 46.7,
+  "stalta": [],
+  "source": {
+   "part": "reviewed",
+   "index": 390
+  },
+  "town": "Akdeniz University, Antalya, Turkiye",
+  "lat": 36.8998,
+  "lon": 30.6538
+ },
+ "round4": {
+  "station": "BCA",
+  "start": "2024-06-06T04:06:25.331700Z",
+  "seconds": 120,
+  "analystP": [
+   54.37
+  ],
+  "analystS": [
+   78.57
+  ],
+  "distanceKm": 195.7,
+  "stalta": [
+   53.92
+  ],
+  "source": {
+   "part": "reviewed",
+   "index": 478
+  },
+  "town": "Borcka, Artvin, Turkiye",
+  "lat": 41.445,
+  "lon": 41.6223
+ },
+ "fail-silent": {
+  "station": "MLSB",
+  "start": "2024-08-01T14:04:46.220900Z",
+  "seconds": 120,
+  "analystP": [
+   59.48
+  ],
+  "analystS": [],
+  "distanceKm": 261.3,
+  "stalta": [],
+  "source": {
+   "part": "reviewed",
+   "index": 641
+  },
+  "group": 485,
+  "snr": 1.3,
+  "town": "Milas, Mugla, Turkiye",
+  "lat": 37.2953,
+  "lon": 27.7767
+ },
+ "fail-off": {
+  "station": "SENK",
+  "start": "2026-02-15T01:16:39.082900Z",
+  "seconds": 120,
+  "analystP": [
+   41.02
+  ],
+  "analystS": [],
+  "distanceKm": 140.1,
+  "stalta": [],
+  "source": {
+   "part": "test",
+   "index": 801
+  },
+  "group": 532,
+  "snr": 3.9,
+  "town": "Senkaya, Erzurum, Turkiye",
+  "lat": 40.5614,
+  "lon": 42.3505
+ },
+ "fail-elsewhere": {
+  "station": "AYDB",
+  "start": "2025-10-31T03:09:45.660400Z",
+  "seconds": 120,
+  "analystP": [
+   49.24
+  ],
+  "analystS": [],
+  "distanceKm": 130.1,
+  "stalta": [],
+  "source": {
+   "part": "test",
+   "index": 440
+  },
+  "group": 109,
+  "snr": 1.5,
+  "town": "Aydin, Turkiye",
+  "lat": 37.9467,
+  "lon": 27.8908
+ },
+ "fail-false": {
+  "station": "NURH",
+  "start": "2025-11-02T07:04:42.520000Z",
+  "seconds": 120,
+  "analystP": [],
+  "analystS": [],
+  "town": "Nurhak, Kahramanmaras, Turkiye",
+  "lat": 37.9693,
+  "lon": 37.4363
+ },
+ "feb06-SVRH": {
+  "station": "SVRH",
+  "start": "2023-02-06T01:16:59.310000Z",
+  "origin": "2023-02-06T01:17:34.342",
+  "town": "Sivrihisar, Eskisehir, Turkiye",
+  "lat": 39.447,
+  "lon": 31.523
+ },
+ "marmara-ISK": {
+  "station": "ISK",
+  "start": "2025-04-23T09:48:59.830000Z",
+  "origin": "2025-04-23T09:49:11.631",
+  "town": "KOERI, Uskudar, Istanbul, Turkiye",
+  "lat": 41.0615,
+  "lon": 29.0592
+ },
+ "sindirgi-SVRH": {
+  "station": "SVRH",
+  "start": "2025-08-10T16:53:17.400000Z",
+  "origin": "2025-08-10T16:53:47.260",
+  "town": "Sivrihisar, Eskisehir, Turkiye",
+  "lat": 39.447,
+  "lon": 31.523
+ },
+ "stored-SVRH": {
+  "station": "SVRH",
+  "start": "2026-04-01T02:11:58.980000Z",
+  "origin": null,
+  "town": "Sivrihisar, Eskisehir, Turkiye",
+  "lat": 39.447,
+  "lon": 31.523
+ }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "dipses",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A small neural network that finds the first arriving wave of an earthquake, running in the browser.",
+  "scripts": {
+    "predev": "node scripts/copy-ort.mjs",
+    "dev": "next dev -p 3210",
+    "prebuild": "node scripts/copy-ort.mjs",
+    "build": "next build",
+    "start": "next start -p 3210",
+    "pretest": "node scripts/copy-ort.mjs",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "onnxruntime-web": "^1.31.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

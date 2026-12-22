@@ -28,7 +28,7 @@ The KO network's DOI record (https://doi.org/10.7914/SN/KO, read through DataCit
 2. Stay free and non-commercial: no ads, no paid feature, no sponsor. Making money from it needs written permission first.
 3. Never present our model's marks as Kandilli's analysis, and never claim the data as ours.
 4. Load the server little: a fixed station list, one shared cache of at least 60 seconds, no direct requests from visitors.
-5. Not offer the raw recordings as a download.
+5. Not offer the raw recordings as a download. The browser needs the samples to run the model, so it receives them, and twelve short recordings (2 to 10 minutes, `public/recordings`) ship with the site as examples with the citation; there is no download link and no way to ask for other times or stations.
 
 Citation: Kandilli Observatory And Earthquake Research Institute, Boğaziçi University. (1971). *Kandilli Observatory And Earthquake Research Institute (KOERI)* [Data set]. International Federation of Digital Seismograph Networks. https://doi.org/10.7914/SN/KO
 
