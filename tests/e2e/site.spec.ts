@@ -34,14 +34,19 @@ for (const [name, words] of [["Kahramanmaraş", "Kahramanmaraş istasyonundan ş
 
 test("a server that never answers: stored recording within seconds", async ({ page }) => {
   await page.goto("/"); await read(page); await page.getByRole("button", { name: "Bodrum" }).click();
-  await expect(status(page)).toContainText("Canlı kayıt henüz gelmedi", { timeout: 6_000 }); await read(page);
+  await expect(status(page)).toContainText(/Canlı kayıt henüz gelmedi|yanıt vermiyor/, { timeout: 6_000 }); await read(page);     // the second visitor hears at once that it is down
   await expect(status(page)).toContainText("yanıt vermiyor", { timeout: 9_000 });
+});
+
+test("a slow answer replaces the stored recording when it arrives", async ({ page }) => {
+  await page.route("**/api/station/SVRH", async (r) => { await new Promise((ok) => setTimeout(ok, 7_000)); await r.continue(); }); await page.goto("/");
+  await expect(status(page)).toContainText("Canlı kayıt henüz gelmedi", { timeout: 6_000 }); await expect(status(page)).toHaveAttribute("data-kind", "live", { timeout: 6_000 }); await read(page);
 });
 
 test("no connection at all: says so and recovers", async ({ page }) => {
   await page.route(/api\/station|recordings/, (r) => r.abort()); await page.goto("/");
   await expect(status(page)).toContainText("Kayıt yüklenemedi"); await page.unroute(/api\/station|recordings/);
-  await page.getByRole("button", { name: "Yeniden dene" }).click(); await read(page);
+  await page.locator(".live").getByRole("button", { name: "Yeniden dene" }).click(); await read(page);
 });
 
 test("the model cannot start: the recording stays", async ({ page }) => {
@@ -85,8 +90,8 @@ test("the browser gives the PyTorch result", async ({ page }) => {
   for (const [name, want] of Object.entries(parity)) {
     const b = readFileSync(`public/recordings/${name}.mseed`), r = toRecording(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, recordings[name as keyof typeof recordings].station);
     const got = await page.evaluate(async ({ url, z, h1, h2, every }) => {
-      const n = z.length, p = new Float32Array(n), s = new Float32Array(n), w = new Worker(url, { type: "module" });
-      await new Promise<void>((ok, no) => { w.onmessage = (e) => { const m = e.data; if (m.error) no(new Error(m.error)); else if (m.done) ok(); else { p.set(m.p, m.from); s.set(m.s, m.from); } };
+      const n = z.length, p = new Float32Array(n), s = new Float32Array(n), w = new Worker(url);
+      await new Promise<void>((ok, no) => { w.onerror = (e) => no(new Error(e.message)); w.onmessage = (e) => { const m = e.data; if (m.error) no(new Error(m.error)); else if (m.done) ok(); else { p.set(m.p, m.from); s.set(m.s, m.from); } };
         w.postMessage({ id: 1, rec: { station: "", start: 0, n, z: new Float32Array(z), h1: new Float32Array(h1), h2: new Float32Array(h2), ok: new Uint8Array(n).fill(1), damaged: false } }); });
       w.terminate(); const pick = (c: Float32Array) => Array.from(c).filter((_, i) => i % every === 0); return { p: pick(p), s: pick(s) };
     }, { url, z: [...r.z], h1: [...r.h1], h2: [...r.h2], every: want.every });
@@ -110,6 +115,10 @@ test("with reduced motion everything is drawn at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await expect(status(page)).toHaveAttribute("data-kind", "live");
   const ink = () => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>(".live [data-trace]")!, d = c.getContext("2d")!.getImageData(0, 0, c.width, Math.floor(c.height * 0.9)).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; });
   await page.waitForTimeout(100); const a = await ink(); await page.waitForTimeout(3000); expect(a).toBeGreaterThan(1000); expect(await ink()).toBe(a);
+});
+
+test("the sheet keeps its size while the text under it changes", async ({ page }) => {
+  await page.goto("/"); const h = () => page.locator(".live .sheet").evaluate((e) => e.clientHeight), a = await h(); await read(page); expect(await h()).toBe(a);
 });
 
 test("languages link to each other and unknown pages say so", async ({ page }) => {
