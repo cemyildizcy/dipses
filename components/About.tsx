@@ -28,7 +28,7 @@ export default function About({ lang }: { lang: Lang }) {
   const share = (k: "off_by_up_to_2s" | "elsewhere" | "silent") => n(FOUND.a[k] + FOUND.b[k]);
   if (lang === "tr") return (
     <Frame lang={lang} page="about"><div>
-      <h1>Küçük bir ağ, bir dizüstü bilgisayar, {n(RECORDINGS)} sınav.</h1>
+      <h1>Küçük bir ağ, bir dizüstü bilgisayar, {n(RECORDINGS)} kayıtlık sınav.</h1>
       <p className="lead">Depremde yere önce P dalgası varır. Onun geldiği anı doğru bulmak, depremin yerini hesaplamanın ilk adımıdır. Küçük depremlerde bu an gürültünün içinde kaybolur. Dipses, o anı arayan bir öğrenci projesi.</p></div>
       <Part title="Neyle öğrendi">
         <p>Yalnızca İtalya kayıtlarıyla: INSTANCE veri kümesinden 12.500 deprem, 206.448 kayıt. Eşikler, eğitimde hiç görülmeyen başka 450 İtalyan depremiyle seçildi. Bölme kayda göre değil depreme göre yapıldı; bir deprem iki tarafa birden düşmedi.</p>

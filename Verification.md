@@ -55,7 +55,14 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 - Quiet data: 24.5 hours. Everything, with the strict count and S picks: `ml/results/turkiye-test.json`.
 
 ## Gate 3: does it work?
-- [ ] Browser result equals the PyTorch result on fixed inputs.
-- [ ] Unit tests for miniSEED decoding (gaps, empty answer, truncated file, wrong station), end-to-end tests on desktop and phone.
-- [ ] A slow or dead Kandilli server leaves a page that is still useful.
+- [x] Browser result equals the PyTorch result on fixed inputs.
+- [x] Unit tests for miniSEED decoding (gaps, empty answer, truncated file, wrong station), end-to-end tests on desktop and phone.
+- [x] A slow or dead Kandilli server leaves a page that is still useful.
 - [ ] Independent review by a fresh subagent that has not seen the work; findings fixed.
+
+### Result (22 December 2026)
+
+- **Same result as PyTorch.** Eight real recordings of 120 s: the same picks to the sample, and P and S curves within 0.001 (largest difference 0.00024), once in Node (`tests/unit/parity.test.ts`) and once in Chromium with the published worker (`tests/e2e/site.spec.ts`).
+- **Tests.** 28 unit tests, 8 Python tests, 46 end-to-end tests (23 on a 1440x900 desktop, 23 on an emulated 390x844 phone). They cover keyboard-only use, reduced motion, 320, 390, 720 (which is 1440 at 200% zoom), 1440 and 1920 px, and Axe on all four pages without a violation.
+- **When Kandilli fails.** A stand-in server answers, stays silent, refuses, returns nothing, or sends a web page. In each case the page shows a stored recording that says it is stored, and the model reads it. The rest of the site does not need the server.
+- **Not tested.** Safari, Firefox, a real phone, a real screen reader, and Vercel itself.

@@ -26,7 +26,7 @@ export default function Replay({ lang }: { lang: Lang }) {
       </div>
       <Sheet className="big" lang={lang} rec={rec} reading={reading} name={`${t.replayName}, ${r.button}`} first={first} perLine={6000} lines={10} raw scale="peak" marks={marks}
         needle={needle} onNeedle={setNeedle} needleText={(at) => `${clock(rec!.start + at * 10, lang)}. ${certaintyText(lang, reading, at)}`} play={name} />
-      <p className="read" role={failed ? "alert" : undefined}>{failed ? t.noData : !rec ? t.replayLoading : needle !== null ? `${clock(rec.start + needle * 10, lang)}  ${certaintyText(lang, reading, needle)}` : reading.state === "failed" ? t.modelFailed : reading.state === "done" ? t.legend : t.modelReading}
+      <p className="read" role={failed ? "alert" : undefined}>{failed ? t.noData : !rec ? t.replayLoading : needle !== null ? `${clock(rec.start + needle * 10, lang)}  ${certaintyText(lang, reading, needle)}` : reading.state === "failed" ? t.modelFailed : reading.state === "done" ? `${t.legend} ${rec.ok.includes(0) ? t.gap : ""}` : reading.version > 1 ? t.modelReading : t.modelLoading}
         {failed && <> <button type="button" className="quiet" onClick={() => setTries((v) => v + 1)}>{t.retry}</button></>}</p>
     </section>
   );

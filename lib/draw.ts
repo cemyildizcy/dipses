@@ -16,6 +16,12 @@ export function place(l: Layout, at: number): { x: number; y: number; row: numbe
   const q = l.lines[row]; return { x: ((at - q.from) / (q.to - q.from)) * l.w, y: baseline(l, row), row };
 }
 
+/** Labels closer than their own width on the same line go to a second level. Upper: P and S. Lower: visitor and analyst. */
+export function levels(l: Layout, marks: { at: number; kind: string }[]): boolean[] {
+  return marks.map((m, i) => { const a = place(l, m.at), low = m.kind === "you" || m.kind === "analyst";
+    return !!a && marks.slice(0, i).some((o) => { const b = place(l, o.at); return !!b && b.row === a.row && (o.kind === "you" || o.kind === "analyst") === low && Math.abs(b.x - a.x) < 74; }); });
+}
+
 /** Samples per unit height. "quiet": the noise itself stays visible. "peak": the largest movement fits. */
 export function gain(x: Float32Array, ok: Uint8Array, kind: "quiet" | "peak"): number {
   const v: number[] = []; const step = Math.max(1, Math.floor(x.length / 6000));

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { gain, layout, place, scratch, soot } from "@/lib/draw";
+import { gain, layout, levels, place, scratch, soot } from "@/lib/draw";
 import type { Lang } from "@/lib/format";
 import type { Recording } from "@/lib/miniseed";
 import { highpass } from "@/lib/picker";
@@ -10,7 +10,7 @@ import type { Mark } from "./Sheet";
 export default function Lens({ rec, at, marks, empty, label }: { lang: Lang; rec: Recording | null; at: number | null; marks: Mark[]; empty: string; label: string }) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), wave = useRef<{ rec: Recording; x: Float32Array } | null>(null), [size, setSize] = useState({ w: 0, h: 0 }), HALF = 400;
   useEffect(() => { const el = box.current!, ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight })); ro.observe(el); return () => ro.disconnect(); }, []);
-  const l = layout(size.w, size.h, (at ?? 0) - HALF, HALF * 2, 1);
+  const l = layout(size.w, size.h, (at ?? 0) - HALF, HALF * 2, 1), second = levels(l, marks);
   useEffect(() => {
     const c = canvas.current!; if (!size.w) return; const d = Math.min(2, devicePixelRatio || 1); c.width = size.w * d; c.height = size.h * d;
     const g = c.getContext("2d")!; g.scale(d, d); soot(g, size.w, size.h); if (!rec || at === null) return;
@@ -23,7 +23,7 @@ export default function Lens({ rec, at, marks, empty, label }: { lang: Lang; rec
       <canvas ref={canvas} />
       {at === null ? <p>{empty}</p> : <span className="time" style={{ top: 0 }}>{label}</span>}
       {at !== null && !marks.length && <span className="needle you" style={{ left: "50%", top: 0, height: "100%" }} />}
-      {at !== null && marks.map((m, i) => { const p = place(l, m.at); return p && <span key={i} className={`mark ${m.kind} ${p.x > size.w * 0.7 ? "left" : ""}`} style={{ left: p.x, top: 0, height: "100%" }}><b>{m.label}</b></span>; })}
+      {at !== null && marks.map((m, i) => { const p = place(l, m.at); return p && <span key={i} className={`mark ${m.kind} ${p.x > size.w * 0.7 ? "left" : ""} ${second[i] ? "second" : ""}`} style={{ left: p.x, top: 0, height: "100%" }}><b>{m.label}</b></span>; })}
     </div>
   );
 }

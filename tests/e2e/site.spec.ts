@@ -78,6 +78,10 @@ test("find the first wave: by tapping", async ({ page }) => {
   await page.getByRole("button", { name: "Burası" }).click(); await expect(page.locator(".result .you dd")).toHaveText(/[56],\d sn geç/);
 });
 
+test("a hole in the data is hatched and explained", async ({ page }) => {
+  await page.goto("/"); await page.locator("#replay").scrollIntoViewIfNeeded(); await expect(page.locator(".replay > .read")).toContainText("Taralı yerlerde veri gelmedi", { timeout: 20_000 });
+});
+
 test("replays: 6 February and the Marmara aftershocks", async ({ page }) => {
   await page.goto("/"); await page.locator("#replay").scrollIntoViewIfNeeded(); const box = page.locator(".replay");
   await expect(box).toContainText("50.000'den fazla insan öldü"); await expect(box.locator(".mark.p b").first()).toHaveText("P %29", { timeout: 20_000 });
