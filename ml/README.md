@@ -12,5 +12,5 @@ python -m venv --system-site-packages .venv
 3. `python ml/train.py run1 15000` trains.
 4. `python ml/tune.py checkpoints/run1/best.pt` chooses all thresholds on INSTANCE dev, for all methods, into `ml/results/tuned.json`.
 5. `python ml/build_turkiye_test.py smoke`, then `test`, builds the Türkiye recordings.
-6. `python ml/final_test.py` runs the test once, into `ml/results/turkiye-test.json`. The protocol is in `Verification.md`.
+6. `python ml/turkiye_final.py` runs the test once, into `ml/results/turkiye-test.json`. The protocol is in `Verification.md`.
 7. `python ml/export_onnx.py checkpoints/run1/best.pt OUT.onnx` exports and compares with PyTorch.

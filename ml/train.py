@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np, pandas as pd, torch, torch.nn.functional as F
 from model import Dipses, N
 
-RUN = sys.argv[1]; STEPS = int(sys.argv[2]) if len(sys.argv) > 2 else 20000
+RUN = sys.argv[1] if len(sys.argv) > 1 else "run"; STEPS = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 20000
 cfg = dict(bs=256, lr=2e-3, wd=1e-2, sigma=10.0, noise=0.4, stack=0.15, drop=0.1, seed=1, data="train")
-for a in sys.argv[3:]:
+for a in sys.argv[3:] if __name__ == "__main__" else []:
     k, v = a.split("="); cfg[k] = type(cfg[k])(v)
-OUT = Path("checkpoints") / RUN; OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path("checkpoints") / RUN
 dev_ = "cuda"
 torch.manual_seed(cfg["seed"])
 
@@ -83,7 +83,7 @@ def loss_fn(logit, y, m): return (-(y * F.log_softmax(logit.float(), 1)).sum(1) 
 
 
 def main():
-    tr, dv = Split(cfg["data"]), Split("dev")
+    OUT.mkdir(parents=True, exist_ok=True); tr, dv = Split(cfg["data"]), Split("dev")
     q = queue.Queue(12)
     def feed(seed):
         rng = np.random.default_rng([cfg["seed"], seed])

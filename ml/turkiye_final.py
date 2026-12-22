@@ -1,8 +1,8 @@
 """The Türkiye test. Run once, after the protocol in Verification.md is written and committed.
 
 Reads the frozen settings in ml/results/tuned.json and refuses to run a second time.
-Usage: python ml/final_test.py          (parts `reviewed` and `test`)
-       python ml/final_test.py smoke    (one other day, to see that the code runs)
+Usage: python ml/turkiye_final.py          (parts `reviewed` and `test`)
+       python ml/turkiye_final.py smoke    (one other day, to see that the code runs)
 """
 import hashlib, json, sys, time
 from pathlib import Path
@@ -13,6 +13,7 @@ from score import score_window, prf, bootstrap, f1
 
 SMOKE = "smoke" in sys.argv
 OUT = Path("ml/results/turkiye-smoke.json" if SMOKE else "ml/results/turkiye-test.json")
+if __name__ != "__main__": raise ImportError("run this file directly; it is the one-time final test")
 if not SMOKE and OUT.exists(): sys.exit("The final test has already been run. Its result stands.")
 T = json.load(open("ml/results/tuned.json")); ROOT = Path("data/turkiye"); ZONE = (1000, 11900); W = 12000
 METHODS = ["dipses"] + [k for k in T if k.startswith("phasenet")] + ["stalta"]

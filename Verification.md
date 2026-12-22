@@ -27,7 +27,7 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 - **Uncertainty.** 5,000 bootstrap samples; earthquakes are resampled, not recordings.
 - **Pass.** The 95% interval of F1(ours) - F1(STA/LTA) lies above zero in part A **and** in part B.
 - **Why two parts.** At first there was only part B. The trial day (see below) gave low scores for every method, PhaseNet too. Looking at those 46 recordings showed why: routine picks of very small earthquakes are sometimes 1 to 2 s off, or lie where no wave is visible. Part A was added for trustworthy labels. We had seen the trial-day scores when we decided this, so the pass rule was made harder, not easier.
-- `ml/final_test.py` refuses to run a second time. One other day (12 March 2024, outside the test period) is used only to see that the code runs. That trial showed whole hours without a gap are rare, so "60 station-hours" became quarter-hours; and after the server began to refuse our connections, 60 hours became 30. Both changes were made before any result was seen.
+- `ml/turkiye_final.py` refuses to run a second time. One other day (12 March 2024, outside the test period) is used only to see that the code runs. That trial showed whole hours without a gap are rare, so "60 station-hours" became quarter-hours; and after the server began to refuse our connections, 60 hours became 30. Both changes were made before any result was seen.
 
 ## Gate 3: does it work?
 - [ ] Browser result equals the PyTorch result on fixed inputs.
