@@ -5,7 +5,7 @@ import recordings from "../../lib/recordings.json" with { type: "json" };
 import parity from "../fixtures/parity.json" with { type: "json" };
 import { toRecording } from "../../lib/miniseed";
 
-const status = (p: Page) => p.locator("[role=status]");
+const status = (p: Page) => p.locator(".live .state");
 const read = (p: Page) => expect(status(p)).toContainText(/Model bu dakikalara baktı|Model \d+ yerde/, { timeout: 20_000 });
 
 test("first screen: the latest minutes of Sivrihisar, read by the model", async ({ page }) => {
@@ -26,7 +26,7 @@ test("the recording can be read moment by moment with the keyboard", async ({ pa
   const a = Number(await s.getAttribute("aria-valuenow")); await page.keyboard.press("ArrowDown"); expect(Number(await s.getAttribute("aria-valuenow")) - a).toBe(60);
 });
 
-for (const [name, words] of [["Kahramanmaraş", "Kahramanmaraş istasyonundan şu an veri gelmiyor"], ["Van", "Kandilli'nin sunucusu şu an yanıt vermiyor"], ["İstanbul", "saklanan gerçek bir kayıt"]] as const)
+for (const [name, words] of [["Kahramanmaraş", "Kahramanmaraş istasyonundan şu an veri gelmiyor"], ["Van", "Kandilli'nin sunucusu şu an yanıt vermiyor"], ["İstanbul", "sakladığımız gerçek bir kayıt"]] as const)
   test(`trouble at ${name}: a stored recording that says so`, async ({ page }) => {
     await page.goto("/"); await read(page); await page.getByRole("button", { name }).click();
     await expect(status(page)).toContainText(words); await expect(status(page)).toContainText("1 Nisan 2026"); await read(page);
@@ -101,6 +101,43 @@ test("the browser gives the PyTorch result", async ({ page }) => {
     }, { url, z: [...r.z], h1: [...r.h1], h2: [...r.h2], every: want.every });
     const worst = Math.max(...want.p.map((v, i) => Math.max(Math.abs(v - got.p[i]), Math.abs(want.s[i] - got.s[i])))); expect(worst, name).toBeLessThan(1e-3);
   }
+});
+
+test("the age of the data grows while the page stays open, and a broken refresh is admitted", async ({ page }) => {
+  await page.clock.install(); await page.goto("/"); await read(page); await expect(status(page)).toContainText(/[56] dakika önce/);
+  await page.route("**/api/station/*", (r) => r.fulfill({ status: 503 })); await page.clock.runFor(130_000);
+  await expect(status(page)).toContainText(/[78] dakika önce/); await expect(status(page)).toContainText("Yeni veri gelmiyor");
+  await page.clock.fastForward(3 * 3600_000); await page.clock.runFor(11_000); await expect(status(page)).toContainText("son gelen kayıt");
+});
+
+test("a refresh keeps the visitor at the same moment", async ({ page }) => {
+  await page.clock.install(); await page.goto("/"); await read(page);
+  const s = page.getByRole("slider", { name: /Son dakikaların kaydı/ }); await s.focus(); await page.keyboard.press("End"); const before = (await s.getAttribute("aria-valuetext"))!.slice(0, 8), said = await page.locator("[role=status]").textContent();
+  const got = page.waitForResponse("**/api/station/SVRH"); await page.clock.runFor(125_000); await got; await read(page);
+  expect((await s.getAttribute("aria-valuetext"))!.slice(0, 8)).toBe(before); expect(await page.locator("[role=status]").textContent()).toBe(said);
+});
+
+test("a server that stays dead does not make the page flip", async ({ page }) => {
+  await page.clock.install(); await page.route("**/api/station/*", async (r) => { await new Promise((ok) => setTimeout(ok, 6_000)); await r.fulfill({ status: 503 }).catch(() => {}); });
+  await page.goto("/"); await expect(status(page)).toHaveAttribute("data-kind", "down", { timeout: 15_000 });
+  await page.evaluate(() => { const e = document.querySelector(".live .state")!, w = window as unknown as { kinds: string[] }; w.kinds = []; new MutationObserver(() => w.kinds.push(e.getAttribute("data-kind")!)).observe(e, { attributes: true }); });
+  await page.clock.runFor(125_000); await page.waitForTimeout(7_000); await page.clock.runFor(6_000); expect(await page.evaluate(() => (window as unknown as { kinds: string[] }).kinds)).toEqual([]);
+});
+
+test("chart bars are as long as their numbers say", async ({ page }) => {
+  await page.goto("/"); const r = await page.locator(".chart tbody td").evaluateAll((c) => c.map((e) => [e.querySelector("i")!.getBoundingClientRect().width, Number(e.textContent!.replace("%", ""))]));
+  const seen = r.filter((x) => x[1] > 10), big = Math.max(...seen.map((x) => x[0] / x[1])); expect(seen.length).toBeGreaterThan(6); for (const [w, v] of seen) expect(w / v / big).toBeGreaterThan(0.93);
+});
+
+test("labels do not cover each other or the times", async ({ page }) => {
+  await page.goto("/"); await page.locator("#replay").scrollIntoViewIfNeeded(); await page.getByRole("button", { name: "23 Nisan 2025" }).click(); await expect(page.locator(".replay .mark").nth(8)).toBeVisible({ timeout: 20_000 });
+  const hits = await page.evaluate(() => { const b = [...document.querySelectorAll(".replay .mark b, .replay .time")].map((e) => [e.textContent!, e.getBoundingClientRect()] as const), out: string[] = [];
+    b.forEach(([n, p], i) => b.slice(i + 1).forEach(([m, q]) => { if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) out.push(`${n} / ${m}`); })); return out; });
+  expect(hits).toEqual([]);
+});
+
+test("shared links have a picture", async ({ page, request }) => {
+  await page.goto("/"); const u = await page.locator('meta[property="og:image"]').getAttribute("content"); expect((await request.get(new URL(u!).pathname)).headers()["content-type"]).toBe("image/png");
 });
 
 for (const path of ["/", "/en", "/nasil-yapildi", "/en/how-it-was-made"]) {

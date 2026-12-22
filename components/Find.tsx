@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Credit from "./Credit";
 import Lens from "./Lens";
 import Sheet, { type Mark } from "./Sheet";
 import { clock, day, num, percent, type Lang } from "@/lib/format";
@@ -22,7 +23,9 @@ export default function Find({ lang }: { lang: Lang }) {
   const model = nearest(reading.P.map((p) => p.at)), classic = nearest((r.stalta ?? []).map((v) => Math.round(v * 100)));
   const off = (at: number | null) => { if (at === null) return t.none; const d = (at - P) / 100; return Math.abs(d) < 0.05 ? t.exact : d > 0 ? t.late(num(d, lang)) : t.early(num(-d, lang)); };
 
-  useEffect(() => { if (done && score.length === i) setScore((s) => [...s, { you: Math.abs(guess! - P) <= 50, model: model !== null && Math.abs(model - P) <= 50 }]); if (done) result.current?.focus({ preventScroll: true }); }, [done]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (done && score.length === i) setScore((s) => [...s, { you: Math.abs(guess! - P) <= 50, model: model !== null && Math.abs(model - P) <= 50 }]); }, [done]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (open) result.current?.focus({ preventScroll: true }); }, [open]);
 
   const marks: Mark[] = !open ? [] : [{ at: guess!, kind: "you", label: t.you }, ...reading.P.map((k): Mark => ({ at: k.at, kind: "p", label: `P ${percent(k.sure, lang)}` })), ...reading.S.map((k): Mark => ({ at: k.at, kind: "s", label: `S ${percent(k.sure, lang)}` })), ...(done ? [{ at: P, kind: "analyst", label: t.analyst } as Mark] : [])];
   const move = (to: number) => { setI(to); setGuess(null); setOpen(false); setRead(null); if (!to) setScore([]); title.current?.focus({ preventScroll: true }); };
@@ -45,7 +48,8 @@ export default function Find({ lang }: { lang: Lang }) {
               : <button type="button" className="button" disabled={guess === null || !rec} onClick={() => setOpen(true)}>{guess === null ? t.pickFirst : t.here}</button>}
           </div>
         ) : (
-          <div className="result" ref={result} tabIndex={-1} data-done={done || undefined}>
+          <div className="result" ref={result} tabIndex={-1} role="group" aria-label={t.resultLabel} aria-live="polite" data-done={done || undefined}>
+            {!done && <p>{t.modelReading}</p>}
             {done && <>
               <p>{t.resultIntro}</p>
               <dl>
@@ -60,6 +64,7 @@ export default function Find({ lang }: { lang: Lang }) {
           </div>
         )}
       </div>
+      <Credit lang={lang} />
     </section>
   );
 }

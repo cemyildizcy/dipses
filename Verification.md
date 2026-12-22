@@ -42,14 +42,14 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 
 | Method | A: F1 (95% interval) | A: precision / recall | B: F1 (95% interval) | B: precision / recall | False P per quiet hour |
 | --- | --- | --- | --- | --- | --- |
-| Dipses (ours) | 0.570 (0.534 to 0.607) | 0.706 / 0.478 | 0.606 (0.577 to 0.634) | 0.777 / 0.497 | 1.14 |
+| Dipses (ours) | 0.570 (0.535 to 0.607) | 0.706 / 0.478 | 0.606 (0.577 to 0.634) | 0.777 / 0.497 | 1.14 |
 | PhaseNet `instance` | 0.560 (0.525 to 0.595) | 0.664 / 0.484 | 0.593 (0.564 to 0.621) | 0.761 / 0.486 | 1.84 |
-| PhaseNet `original` | 0.540 (0.504 to 0.575) | 0.696 / 0.441 | 0.518 (0.487 to 0.547) | 0.730 / 0.401 | 2.82 |
+| PhaseNet `original` | 0.540 (0.504 to 0.575) | 0.696 / 0.441 | 0.518 (0.487 to 0.548) | 0.730 / 0.401 | 2.82 |
 | PhaseNet `stead` | 0.449 (0.413 to 0.486) | 0.607 / 0.356 | 0.417 (0.386 to 0.447) | 0.653 / 0.306 | 2.82 |
-| STA/LTA, tuned | 0.459 (0.423 to 0.494) | 0.664 / 0.351 | 0.416 (0.384 to 0.447) | 0.701 / 0.296 | 3.47 |
+| STA/LTA, tuned | 0.459 (0.424 to 0.494) | 0.664 / 0.351 | 0.416 (0.384 to 0.447) | 0.701 / 0.296 | 3.47 |
 
 - **Ours minus STA/LTA:** A +0.111 (+0.080 to +0.144), B +0.190 (+0.161 to +0.219). Above zero in both parts, so the gate is passed.
-- **Ours minus the best PhaseNet (`instance`):** A +0.010 (-0.006 to +0.027), B +0.013 (-0.002 to +0.027). Both intervals contain zero: we cannot say ours is better.
+- **Ours minus the best PhaseNet (`instance`):** A +0.010 (-0.007 to +0.027), B +0.013 (-0.002 to +0.027). Both intervals contain zero: we cannot say ours is better.
 - **The weak side:** the model finds only about half of the analysts' P arrivals (recall 0.478 and 0.497). It is worse with distance; the numbers are in `by_distance`.
 - Given the best trigger level for this very test, STA/LTA reaches 0.459 (A) and 0.427 (B), still below ours.
 - Quiet data: 24.5 hours. Everything, with the strict count and S picks: `ml/results/turkiye-test.json`.
@@ -58,11 +58,21 @@ Write the result of each gate here, with numbers and dates. A failed gate is a v
 - [x] Browser result equals the PyTorch result on fixed inputs.
 - [x] Unit tests for miniSEED decoding (gaps, empty answer, truncated file, wrong station), end-to-end tests on desktop and phone.
 - [x] A slow or dead Kandilli server leaves a page that is still useful.
-- [ ] Independent review by a fresh subagent that has not seen the work; findings fixed.
+- [x] Independent review by a fresh subagent that has not seen the work; findings fixed.
 
 ### Result (22 December 2026)
 
 - **Same result as PyTorch.** Eight real recordings of 120 s: the same picks to the sample, and P and S curves within 0.001 (largest difference 0.00024), once in Node (`tests/unit/parity.test.ts`) and once in Chromium with the published worker (`tests/e2e/site.spec.ts`).
-- **Tests.** 28 unit tests, 8 Python tests, 46 end-to-end tests (23 on a 1440x900 desktop, 23 on an emulated 390x844 phone). They cover keyboard-only use, reduced motion, 320, 390, 720 (which is 1440 at 200% zoom), 1440 and 1920 px, and Axe on all four pages without a violation.
+- **Tests.** 28 unit tests, 8 Python tests, 58 end-to-end tests (29 on a 1440x900 desktop, 29 on an emulated 390x844 phone). They cover keyboard-only use, reduced motion, 320, 390, 720 (which is 1440 at 200% zoom), 1440 and 1920 px, and Axe on all four pages without a violation.
 - **When Kandilli fails.** A stand-in server answers, stays silent, refuses, returns nothing, or sends a web page. In each case the page shows a stored recording that says it is stored, and the model reads it. The rest of the site does not need the server.
+- **Independent review.** A fresh subagent read the code and used the site. It found no leakage and no tuning on Turkish data, and it re-checked the numbers against the result files. It also found eight things that had to be fixed:
+  - the result files were hidden from a Vercel build;
+  - the age of the data did not grow while the page stayed open;
+  - refreshes returned old data from the browser cache;
+  - chart bars were not proportional;
+  - two sentences about failures contradicted our own data;
+  - the README image and the share image were missing.
+
+  All eight are fixed, most with a test. So are its smaller points: filtering and terms are explained, the source stands next to the data, labels no longer cover each other, the chart shows both parts of the test, and F1 with every mark counted is on the page. The fixes were checked by tests and by eye, not by a second review. One point is left to Cem: `AGENTS.md` holds working instructions that need not be public.
+- **Clean build.** A copy without the folders Vercel ignores was installed with `npm ci` and built without errors.
 - **Not tested.** Safari, Firefox, a real phone, a real screen reader, and Vercel itself.

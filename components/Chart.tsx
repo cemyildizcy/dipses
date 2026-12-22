@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Lang } from "@/lib/format";
 import { percent } from "@/lib/format";
 import { STRENGTH } from "@/lib/results";
@@ -13,8 +14,8 @@ export default function Chart({ lang }: { lang: Lang }) {
         <tbody>{STRENGTH.map((r) => (
           <tr key={r.snr[0]}>
             <th scope="row">{t.chartRow(r.snr[0]!, r.snr[1])}<small>{t.chartCount(r.recordings)}</small></th>
-            <td><i style={{ width: `${r.dipses * 100}%` }} className="k-p" /><span>{percent(r.dipses, lang)}</span></td>
-            <td><i style={{ width: `${r.stalta * 100}%` }} className="k-c" /><span>{percent(r.stalta, lang)}</span></td>
+            <td><i style={{ "--v": r.dipses } as CSSProperties} className="k-p" /><span>{percent(r.dipses, lang)}</span></td>
+            <td><i style={{ "--v": r.stalta } as CSSProperties} className="k-c" /><span>{percent(r.stalta, lang)}</span></td>
           </tr>))}</tbody>
       </table>
       <figcaption>{t.chartNote}</figcaption>

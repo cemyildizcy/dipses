@@ -16,10 +16,17 @@ export function place(l: Layout, at: number): { x: number; y: number; row: numbe
   const q = l.lines[row]; return { x: ((at - q.from) / (q.to - q.from)) * l.w, y: baseline(l, row), row };
 }
 
-/** Labels closer than their own width on the same line go to a second level. Upper: P and S. Lower: visitor and analyst. */
-export function levels(l: Layout, marks: { at: number; kind: string }[]): boolean[] {
-  return marks.map((m, i) => { const a = place(l, m.at), low = m.kind === "you" || m.kind === "analyst";
-    return !!a && marks.slice(0, i).some((o) => { const b = place(l, o.at); return !!b && b.row === a.row && (o.kind === "you" || o.kind === "analyst") === low && Math.abs(b.x - a.x) < 74; }); });
+/** Where each label goes: side, distance from its line, and level. Labels never cover each other or the time at the left edge. */
+export type Tag = { left: boolean; push: number; level: number };
+export function tags(l: Layout, marks: { at: number; kind: string; label: string }[], clear = 0): Tag[] {
+  const taken: { row: number; low: boolean; level: number; a: number; z: number }[] = [];
+  return marks.map((m) => {
+    const p = place(l, m.at); if (!p) return { left: false, push: 0, level: 0 };
+    const wide = m.label.length * 8.5 + 14, low = m.kind === "you" || m.kind === "analyst", left = p.x + wide > l.w, push = !low && !left && p.x < clear ? clear - p.x : 0;
+    const a = left ? p.x - wide : p.x + push, z = a + wide; let level = 0;
+    while (level < 2 && taken.some((t) => t.row === p.row && t.low === low && t.level === level && a < t.z && z > t.a)) level++;
+    taken.push({ row: p.row, low, level, a, z }); return { left, push, level };
+  });
 }
 
 /** Samples per unit height. "quiet": the noise itself stays visible. "peak": the largest movement fits. */

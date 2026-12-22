@@ -8,7 +8,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ code: stri
   const { code } = await params;
   if (!isStation(code)) return Response.json({ error: "unknown station" }, { status: 404, headers: { "cache-control": "public, max-age=3600" } });
   const a = await latest(code);
-  const cache = "public, max-age=30, s-maxage=60, stale-while-revalidate=120";
+  const cache = "public, max-age=0, s-maxage=60";
   if (a.state === "ok" || a.state === "stale") return new Response(a.body, { headers: { "content-type": "application/octet-stream", "cache-control": cache, "x-dipses-state": a.state } });
   if (a.state === "empty") return new Response(null, { status: 204, headers: { "cache-control": cache } });
   return Response.json({ error: "Kandilli did not answer" }, { status: 503, headers: { "cache-control": "no-store", "retry-after": "60" } });

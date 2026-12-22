@@ -2,7 +2,7 @@
 import type { StationCode } from "./stations";
 
 const BASE = process.env.DIPSES_FDSN_BASE ?? "http://eida.koeri.boun.edu.tr/fdsnws/dataselect/1/query";
-const KEEP = 60_000, STALE = 30 * 60_000, TIMEOUT = Number(process.env.DIPSES_TIMEOUT_MS ?? 10_000), MAX = 4_000_000, MINUTES = 16;
+const KEEP = 60_000, STALE = 30 * 60_000, TIMEOUT = Number(process.env.DIPSES_TIMEOUT_MS ?? 12_500), MAX = 4_000_000, MINUTES = 16;
 
 export type Answer = { state: "ok" | "stale"; body: ArrayBuffer } | { state: "empty" | "down" };
 type Entry = { at: number; answer: Answer; good?: { at: number; body: ArrayBuffer }; flying?: Promise<Answer> };

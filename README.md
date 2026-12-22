@@ -23,7 +23,7 @@ The Türkiye test was run once, after rules, model and thresholds had been commi
 | PhaseNet `instance` | 0.560 | 0.593 | 48%, 49% | 1.84 |
 | STA/LTA, tuned | 0.459 | 0.416 | 35%, 30% | 3.47 |
 
-Clearly better than STA/LTA in both parts. Level with the best PhaseNet: both 95% intervals of the difference contain zero. It misses about half of the P waves that analysts marked, most of them barely above the noise. Rules, intervals and all methods: [Verification.md](Verification.md). Raw numbers: [turkiye-test.json](ml/results/turkiye-test.json).
+Clearly better than STA/LTA in both parts. Level with the best PhaseNet: both 95% intervals of the difference contain zero. It misses about half of the P waves that analysts marked; about two thirds of those are less than three times as strong as the noise. Extra marks after the last labelled P are not counted as false; if they are, F1 is 0.511 and 0.539 (STA/LTA 0.398 and 0.363). Rules, intervals and all methods: [Verification.md](Verification.md). Raw numbers: [turkiye-test.json](ml/results/turkiye-test.json).
 
 ## How it is built
 
@@ -33,7 +33,7 @@ Clearly better than STA/LTA in both parts. Level with the best PhaseNet: both 95
 
 ## Run it
 
-Node 22 or newer.
+Tested with Node 26.
 
 ```
 npm install

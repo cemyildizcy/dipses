@@ -36,25 +36,29 @@ export default function About({ lang }: { lang: Lang }) {
       </Part>
       <Part title="Nasıl çalışıyor">
         <p>Üç yönlü yer hareketini 30,72 saniyelik pencerelerle okuyor ve saniyede 100 kez üç olasılık veriyor: P, S, gürültü. 564.547 parametresi var; eğitimi dizüstü ekran kartında 34 dakika sürdü.</p>
-        <p>Sayfadaki sonuçlar önceden hazırlanmadı. 2,3 MB’lık model tarayıcına iner ve kaydı senin cihazında okur. Tarayıcıdaki hesabı, eğitildiği programın sonucuyla sekiz gerçek kayıtta karşılaştırıyoruz: aynı işaretler, olasılıklarda en çok binde bir fark.</p>
+        <p>Modelin işaretleri önceden hazırlanmadı. 2,3 MB’lık model ve onu çalıştıran program (sıkıştırılmış 3,8 MB) tarayıcına iner, kaydı senin cihazında okur. Klasik yöntemin ve uzmanın işaretleri ise testten hazır gelir. Tarayıcıdaki hesabı, eğitildiği programın sonucuyla sekiz gerçek kayıtta karşılaştırıyoruz: aynı işaretler, olasılıklarda binde birden az fark.</p>
+        <p>Ekrandaki çizgi yalnızca dikey hareketi gösterir. Üç depremin kaydı dışında 1 Hz’in altındaki yavaş salınım süzülmüş, çizgi satıra sığacak kadar büyütülmüştür. Model üç yönü de ham hâliyle alır ve süzmeyi kendisi yapar.</p>
       </Part>
       <Part title="Nasıl sınandı" full>
         <ul>
           <li>Kurallar ve ayarlar önce yazıldı, sonra Türkiye testi tek sefer çalıştırıldı. Program ikinci kez çalışmayı reddediyor.</li>
-          <li>A bölümü: ISC’nin gözden geçirdiği {n(A.earthquakes)} depremden {n(A.event_windows)} kayıt. B bölümü: 30 rastgele günden {n(B.earthquakes)} deprem, {n(B.event_windows)} kayıt. Doğru cevap, Kandilli uzmanlarının bildirdiği varış zamanı.</li>
-          <li>Doğru sayılmak için uzmanın işaretine yarım saniyeden yakın olmak gerekiyor.</li>
-          <li>Yanlış alarmlar, katalogda deprem olmayan {num(QUIET.hours, lang)} saatlik kayıtta sayıldı.</li>
+          <li>A bölümü: dünyadaki deprem kayıtlarını toplayan Uluslararası Sismoloji Merkezi’nin (ISC) gözden geçirdiği {n(A.earthquakes)} depremden {n(A.event_windows)} kayıt. B bölümü: 30 rastgele günden {n(B.earthquakes)} olay, {n(B.event_windows)} kayıt; altı olay ISC’ye göre muhtemelen maden patlatması. Doğru cevap, Kandilli uzmanlarının bildirdiği varış zamanı.</li>
+          <li>Doğru sayılmak için uzmanın işaretine en çok yarım saniye uzak olmak gerekiyor.</li>
+          <li>F1, bulunan dalgalarla yanlış işaretleri tek sayıda birleştirir: 1 kusursuz, 0 işe yaramaz.</li>
+          <li>Uzmanın son işaretinden sonraki fazladan işaretler yanlış sayılmadı, çünkü klasik yöntem ikinci dalgayı ilkinden ayıramaz. Hepsi sayılırsa F1 bizde {f(A.methods.dipses.P_strict.f1)} ve {f(B.methods.dipses.P_strict.f1)}, klasik yöntemde {f(A.methods.stalta.P_strict.f1)} ve {f(B.methods.stalta.P_strict.f1)} olur.</li>
+          <li>STA/LTA klasik yöntemdir: yerin son saniyedeki hareketini önceki birkaç saniyeyle karşılaştırır. PhaseNet, 2018’den beri yaygın kullanılan bir sinir ağı; adının yanındaki sözcük hangi veriyle eğitildiğini söyler.</li>
+          <li>Yanlış alarmlar, 300 km içinde kataloğa girmiş deprem olmayan {num(QUIET.hours, lang)} saatlik kayıtta sayıldı.</li>
         </ul>
         <Results lang={lang} />
         <p>Klasik yöntemle farkımız A’da {gap(A, "stalta")}, B’de {gap(B, "stalta")}: açıkça iyiyiz. En iyi PhaseNet ile farkımız A’da {gap(A, "phasenet_instance")}, B’de {gap(B, "phasenet_instance")}. Bu aralıklar sıfırı içeriyor, yani ondan iyi olduğumuzu söyleyemeyiz.</p>
       </Part>
       <Part title="Nerede yanılıyor" full>
-        <p>{n(RECORDINGS)} kaydın {share("silent")} tanesinde P için hiçbir şey işaretlemedi. {share("off_by_up_to_2s")} kayıtta yarım ile iki saniye arası kaydı, {share("elsewhere")} kayıtta bambaşka bir yeri gösterdi. İlk üç örneği elle seçmedik: her gruptan, gürültüye göre gücü tam ortada olanı aldık.</p>
+        <p>{n(RECORDINGS)} kaydın {share("silent")} tanesinde P için hiçbir şey işaretlemedi. {share("off_by_up_to_2s")} kayıtta yarım ile iki saniye arası kaydı, {share("elsewhere")} kayıtta iki saniyeden uzağı gösterdi. İlk üç örneği elle seçmedik: her gruptan, gürültüye göre gücü tam ortada olanı aldık.</p>
         <Chart lang={lang} />
         <div className="failures">
-          <Failure lang={lang} name="fail-silent" title="Sustu" body={`En sık görülen hata. Dalga gürültüden ancak ${num(GROUPS.silent.snr, lang)} kat güçlü. Uzman burada bir varış işaretlemiş, model görmüyor.`} />
-          <Failure lang={lang} name="fail-off" title="Yakın, ama yeterince değil" body="İşaret 0,7 saniye geç. Yarım saniye sınırını geçtiği için hem kaçırılmış hem de yanlış sayıldı." />
-          <Failure lang={lang} name="fail-elsewhere" title="Başka yeri gösterdi" body="İki işaret de uzmanınkinden uzakta. Olasılıkları düşük; eşiğin az üstünde." />
+          <Failure lang={lang} name="fail-silent" title="Sustu" body={`Dalga gürültüden ancak ${num(GROUPS.silent.snr, lang)} kat güçlü. Uzman burada bir varış işaretlemiş, model görmüyor.`} />
+          <Failure lang={lang} name="fail-off" title="Yakın, ama yeterince değil" body="İşaret 0,7 saniye geç. Yarım saniye sınırını geçtiği için dalga kaçırılmış sayıldı." />
+          <Failure lang={lang} name="fail-elsewhere" title="Uzağı gösterdi" body="İlk işaret 47 saniye erken; orada bir dalga görünmüyor. İkincisi 2,6 saniye geç, hareketin gözle görülür biçimde büyüdüğü yerde. İkisinin de olasılığı düşük, eşiğin az üstünde." />
           <Failure lang={lang} name="fail-false" title="Sakin kayıtta en emin olduğu yanlış alarm" body="Katalogda burada deprem yok, o yüzden yanlış saydık. Şekli küçük ve yakın bir sarsıntıya benziyor; kataloğa girmemiş bir deprem ya da patlatma olabilir. Kanıtlayamıyoruz." />
         </div>
       </Part>
@@ -68,8 +72,8 @@ export default function About({ lang }: { lang: Lang }) {
       </Part>
       <Part title="Veri ve koşullar">
         <p>Yer hareketi: Boğaziçi Üniversitesi Kandilli Rasathanesi ve Deprem Araştırma Enstitüsü, KO ağı (<a href="https://doi.org/10.7914/SN/KO">doi.org/10.7914/SN/KO</a>), <a href="https://www.orfeus-eu.org/data/eida/">ORFEUS EIDA</a> üzerinden. Kaynak gösterilerek kullanılabilir; ticari kullanım Boğaziçi Üniversitesi Rektörlüğü’nün yazılı iznini gerektirir. Bu yüzden sitede reklam, sponsor ya da ücretli bir özellik yok ve olmayacak.</p>
-        <p>Eğitim: Michelini ve diğerleri, <a href="https://doi.org/10.13127/instance">INSTANCE</a>, 2021, CC BY 4.0. Varış zamanları: International Seismological Centre (2026), <a href="https://doi.org/10.31905/D808B830">On-line Bulletin</a>. Deprem saat ve büyüklükleri: <a href="https://earthquake.usgs.gov/">USGS</a>. Marmara artçıları: <a href="https://www.emsc-csem.org/">EMSC</a>.</p>
-        <p>Sunucumuz beş sabit istasyonun verisini en çok dakikada bir ister ve ziyaretçilere kendi kopyasını verir; sayfan Kandilli’ye hiç bağlanmaz. Kodun lisansı MIT. Veriler bizim değildir.</p>
+        <p>Eğitim: Michelini ve diğerleri, <a href="https://doi.org/10.13127/instance">INSTANCE</a>, 2021, CC BY 4.0. Varış zamanları: International Seismological Centre (2026), <a href="https://doi.org/10.31905/D808B830">On-line Bulletin</a>. Deprem saat ve büyüklükleri: <a href="https://earthquake.usgs.gov/">USGS</a>. Artçılar: <a href="https://www.emsc-csem.org/">EMSC</a>.</p>
+        <p>Sunucumuz yalnızca beş sabit istasyonun verisini ister, aldığını en az bir dakika saklar ve ziyaretçilere bu kopyayı verir; sayfan Kandilli’ye hiç bağlanmaz. Kodun lisansı MIT. Veriler bizim değildir.</p>
       </Part>
     </Frame>
   );
@@ -83,25 +87,29 @@ export default function About({ lang }: { lang: Lang }) {
       </Part>
       <Part title="How it works">
         <p>It reads ground movement in three directions, in windows of 30.72 seconds, and gives three probabilities 100 times a second: P, S and noise. It has 564,547 parameters and trained for 34 minutes on a laptop graphics card.</p>
-        <p>The results on these pages are not prepared in advance. The 2.3 MB model is sent to your browser and reads the recording on your device. We compare the browser&apos;s arithmetic with the program it was trained in on eight real recordings: the same marks, and probabilities that differ by one in a thousand at most.</p>
+        <p>The model&apos;s marks are not prepared in advance. The 2.3 MB model and the program that runs it (3.8 MB compressed) are sent to your browser and read the recording on your device. The marks of the classic method and the analyst come ready from the test. We compare the browser&apos;s arithmetic with the program it was trained in on eight real recordings: the same marks, and probabilities that differ by less than one in a thousand.</p>
+        <p>The line on the screen shows only the vertical movement. Except in the recordings of the three earthquakes, the slow swing below 1 Hz is filtered out and the line is enlarged to fill its row. The model receives all three directions unfiltered and does its own filtering.</p>
       </Part>
       <Part title="How it was tested" full>
         <ul>
           <li>Rules and settings were written down first; then the test on Türkiye was run once. The program refuses to run it again.</li>
-          <li>Part A: {n(A.event_windows)} recordings of {n(A.earthquakes)} earthquakes reviewed by the ISC. Part B: {n(B.event_windows)} recordings of {n(B.earthquakes)} earthquakes on 30 random days. The right answer is the arrival time reported by Kandilli&apos;s analysts.</li>
+          <li>Part A: {n(A.event_windows)} recordings of {n(A.earthquakes)} earthquakes reviewed by the International Seismological Centre (ISC), which collects earthquake records from around the world. Part B: {n(B.event_windows)} recordings of {n(B.earthquakes)} events on 30 random days; the ISC suspects that six of them were mine blasts. The right answer is the arrival time reported by Kandilli&apos;s analysts.</li>
           <li>A mark counts as correct within half a second of the analyst&apos;s.</li>
-          <li>False alarms were counted in {num(QUIET.hours, lang)} hours of recordings with no earthquake in the catalogue.</li>
+          <li>F1 combines the waves found and the false marks in one number: 1 is perfect, 0 is useless.</li>
+          <li>Extra marks after the analyst&apos;s last one were not counted as false, because the classic method cannot tell the second wave from the first. If all of them count, F1 becomes {f(A.methods.dipses.P_strict.f1)} and {f(B.methods.dipses.P_strict.f1)} for ours, {f(A.methods.stalta.P_strict.f1)} and {f(B.methods.stalta.P_strict.f1)} for the classic method.</li>
+          <li>STA/LTA is the classic method: it compares the movement of the last second with the few seconds before. PhaseNet is a neural network in wide use since 2018; the word next to its name says which data it was trained on.</li>
+          <li>False alarms were counted in {num(QUIET.hours, lang)} hours of recordings with no catalogued earthquake within 300 km.</li>
         </ul>
         <Results lang={lang} />
         <p>Against the classic method we are ahead by {gap(A, "stalta")} in A and {gap(B, "stalta")} in B: clearly better. Against the best PhaseNet the difference is {gap(A, "phasenet_instance")} in A and {gap(B, "phasenet_instance")} in B. Those intervals contain zero, so we cannot say we are better than it.</p>
       </Part>
       <Part title="Where it fails" full>
-        <p>In {share("silent")} of {n(RECORDINGS)} recordings it marked no P at all. In {share("off_by_up_to_2s")} it was half a second to two seconds off, and in {share("elsewhere")} it pointed somewhere else entirely. We did not choose the first three examples by hand: from each group we took the one whose strength against the noise is exactly in the middle.</p>
+        <p>In {share("silent")} of {n(RECORDINGS)} recordings it marked no P at all. In {share("off_by_up_to_2s")} it was half a second to two seconds off, and in {share("elsewhere")} it was more than two seconds off. We did not choose the first three examples by hand: from each group we took the one whose strength against the noise is exactly in the middle.</p>
         <Chart lang={lang} />
         <div className="failures">
-          <Failure lang={lang} name="fail-silent" title="It stayed silent" body={`The most common failure. The wave is only ${num(GROUPS.silent.snr, lang)} times as strong as the noise. The analyst marked an arrival here; the model sees none.`} />
-          <Failure lang={lang} name="fail-off" title="Close, but not close enough" body="The mark is 0.7 seconds late. Beyond the half-second limit, it counted both as a miss and as a false mark." />
-          <Failure lang={lang} name="fail-elsewhere" title="It pointed somewhere else" body="Both marks are far from the analyst's. Their probabilities are low, just above the threshold." />
+          <Failure lang={lang} name="fail-silent" title="It stayed silent" body={`The wave is only ${num(GROUPS.silent.snr, lang)} times as strong as the noise. The analyst marked an arrival here; the model sees none.`} />
+          <Failure lang={lang} name="fail-off" title="Close, but not close enough" body="The mark is 0.7 seconds late. That is beyond the half-second limit, so the wave counted as missed." />
+          <Failure lang={lang} name="fail-elsewhere" title="It pointed too far away" body="The first mark is 47 seconds early, where no wave can be seen. The second is 2.6 seconds late, where the movement visibly grows. Both probabilities are low, just above the threshold." />
           <Failure lang={lang} name="fail-false" title="Its surest false alarm in a quiet recording" body="The catalogue has no earthquake here, so we counted it as false. Its shape looks like a small, nearby tremor; it may be an earthquake or a blast that never entered the catalogue. We cannot prove it." />
         </div>
       </Part>
@@ -115,8 +123,8 @@ export default function About({ lang }: { lang: Lang }) {
       </Part>
       <Part title="Data and terms">
         <p>Ground movement: Boğaziçi University Kandilli Observatory and Earthquake Research Institute, KO network (<a href="https://doi.org/10.7914/SN/KO">doi.org/10.7914/SN/KO</a>), through <a href="https://www.orfeus-eu.org/data/eida/">ORFEUS EIDA</a>. It may be used when the source is named; commercial use needs written permission from the Rectorate of Boğaziçi University. That is why this site has no ads, sponsors or paid features, and will not have any.</p>
-        <p>Training: Michelini et al., <a href="https://doi.org/10.13127/instance">INSTANCE</a>, 2021, CC BY 4.0. Arrival times: International Seismological Centre (2026), <a href="https://doi.org/10.31905/D808B830">On-line Bulletin</a>. Times and magnitudes of the earthquakes: <a href="https://earthquake.usgs.gov/">USGS</a>. Marmara aftershocks: <a href="https://www.emsc-csem.org/">EMSC</a>.</p>
-        <p>Our server asks for five fixed stations at most once a minute and gives visitors its own copy; your page never connects to Kandilli. The code is under the MIT licence. The data is not ours.</p>
+        <p>Training: Michelini et al., <a href="https://doi.org/10.13127/instance">INSTANCE</a>, 2021, CC BY 4.0. Arrival times: International Seismological Centre (2026), <a href="https://doi.org/10.31905/D808B830">On-line Bulletin</a>. Times and magnitudes of the earthquakes: <a href="https://earthquake.usgs.gov/">USGS</a>. Aftershocks: <a href="https://www.emsc-csem.org/">EMSC</a>.</p>
+        <p>Our server asks only for five fixed stations, keeps each answer for at least a minute and gives visitors that copy; your page never connects to Kandilli. The code is under the MIT licence. The data is not ours.</p>
       </Part>
     </Frame>
   );

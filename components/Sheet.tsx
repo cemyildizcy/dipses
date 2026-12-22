@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { baseline, certainty, gain, gaps, layout, levels, place, scratch, soot, type Layout } from "@/lib/draw";
+import { baseline, certainty, gain, gaps, layout, place, scratch, soot, tags, type Layout } from "@/lib/draw";
 import type { Recording } from "@/lib/miniseed";
 import { highpass } from "@/lib/picker";
 import type { Reading } from "@/lib/use-model";
@@ -105,14 +105,14 @@ export default function Sheet({ lang, rec, reading, name, className, first, perL
     let to = e.key === "Home" ? min : e.key === "End" ? max : by[e.key] === undefined ? null : now + by[e.key] * (e.shiftKey && Math.abs(by[e.key]) === 10 ? 10 : 1);
     if (to === null || !rec) return; e.preventDefault(); onNeedle(clamp(to));
   };
-  const at = needle === null ? null : place(l, needle), second = levels(l, marks);
+  const at = needle === null ? null : place(l, needle), tag = tags(l, marks, perLine < 6000 ? 76 : 56);
 
   return (
     <div ref={box} className={`sheet ${className ?? ""}`}>
       <canvas ref={ground} aria-hidden /><canvas ref={trace} aria-hidden data-trace /><canvas ref={curve} aria-hidden />
       {rec && l.rowH > 0 && l.lines.map((q, i) => q.from < rec.n && <span key={i} className="time" style={{ top: baseline(l, i) - l.rowH * 0.5 }}>{clock(rec.start + q.from * 10, lang, perLine < 6000)}</span>)}
       {marks.map((m, i) => { const p = (m.kind === "p" || m.kind === "s") && m.at > passed ? null : place(l, m.at); return p && (
-        <span key={m.kind + m.at + i} className={`mark ${m.kind} ${p.x > size.w - 130 ? "left" : ""} ${second[i] ? "second" : ""}`} style={{ left: p.x, top: p.y - l.rowH * 0.5, height: l.rowH * 0.98 }}><b>{m.label}</b></span>); })}
+        <span key={m.kind + m.at + i} className={`mark ${m.kind} ${tag[i].left ? "left" : ""} level${tag[i].level}`} style={{ left: p.x, top: p.y - l.rowH * 0.5, height: l.rowH * 0.98 }}><b style={{ marginLeft: tag[i].push }}>{m.label}</b></span>); })}
       {at && <span aria-hidden className={`needle ${needleKind}`} style={{ left: at.x, top: at.y - l.rowH * 0.5, height: l.rowH }} />}
       <svg ref={arm} className="arm" aria-hidden><polygon data-shadow /><polygon data-arm /><g data-tip><circle r="2.4" /></g></svg>
       <div className="touch" role="slider" tabIndex={rec ? 0 : -1} aria-label={name} aria-describedby={hint} aria-disabled={!rec} aria-valuemin={0} aria-valuemax={Math.max(1, Math.round(max / 100))} aria-valuenow={Math.round((needle ?? min) / 100)}

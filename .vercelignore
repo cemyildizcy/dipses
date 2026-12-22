@@ -1,6 +1,5 @@
-ml
-data
-checkpoints
-.venv
-tests
-docs
+/data
+/checkpoints
+/.venv
+/tests
+/docs

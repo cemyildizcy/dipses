@@ -46,33 +46,34 @@ footer a { overflow-wrap: anywhere; }
 .sheet .touch:focus-visible { outline-offset: -4px; }
 .sheet .arm { pointer-events: none; opacity: 0; overflow: visible; }
 .arm [data-arm] { fill: #b9b3a6; } .arm [data-shadow] { fill: #000; opacity: 0.35; } .arm circle { fill: #fff; }
-.time { position: absolute; left: 0.5rem; font-size: 0.8125rem; line-height: 1; padding: 0.15rem 0.25rem; color: var(--chalk); background: rgb(42 32 25 / 0.82); pointer-events: none; }
+.time { position: absolute; left: 0.5rem; font-size: 0.8125rem; line-height: 1; padding: 0.15rem 0.25rem; color: var(--chalk); background: rgb(42 32 25 / 0.82); pointer-events: none; z-index: 1; }
 .mark { position: absolute; width: 0; border-left: 2px solid var(--c); pointer-events: none; }
 .mark b { position: absolute; top: 0; left: 0; background: var(--c); color: var(--ink); font-size: 0.875rem; line-height: 1; padding: 0.22rem 0.4rem; white-space: nowrap; }
 .mark.left b { left: auto; right: 0; }
 .mark.p { --c: var(--p); } .mark.s { --c: var(--s); } .mark.you { --c: var(--you); } .mark.analyst { --c: var(--chalk); } .mark.stalta { --c: #d8b9a6; }
-.mark.second b { top: 1.45rem; }
+.mark.level1 b { top: 1.45rem; } .mark.level2 b { top: 2.9rem; }
 .mark.you b, .mark.analyst b { top: auto; bottom: 0; }
-.mark.you.second b, .mark.analyst.second b { bottom: 1.45rem; }
+.mark.you.level1 b, .mark.analyst.level1 b { top: auto; bottom: 1.45rem; }
 .needle { position: absolute; width: 2px; margin-left: -1px; background: var(--chalk); pointer-events: none; }
 .needle.you { background: var(--you); width: 3px; }
 
 /* first screen */
 .live { display: flex; flex-direction: column; min-height: calc(100svh - 3.5rem); }
 .live > .stations { padding: 0 var(--edge); }
-.live .sheet { flex: none; height: max(21rem, calc(100svh - 30.5rem)); }
+.live .sheet { flex: none; height: max(21rem, calc(100svh - 32.5rem)); }
 .under { display: grid; gap: 0.9rem 3rem; padding: 1.1rem var(--edge) 1.5rem; }
 .say { display: grid; gap: 0.35rem; align-content: start; }
 .read { color: var(--chalk-dim); font-size: 0.9375rem; min-height: 3em; }
 .go { display: grid; gap: 0.7rem; align-content: start; }
-.notice { font-size: 0.9375rem; color: var(--chalk-dim); }
+.notice, .credit { font-size: 0.9375rem; color: var(--chalk-dim); }
+.find .credit { color: var(--ink-dim); } .replay > .credit { padding: 0 var(--edge) clamp(2.5rem, 6vw, 4rem); }
 @media (min-width: 62rem) {
-  .live .sheet { height: max(21rem, calc(100svh - 20.75rem)); }
+  .live .sheet { height: max(21rem, calc(100svh - 21.5rem)); }
   .under { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; padding-block: 1.6rem 1.9rem; }
   .go .button { justify-self: start; }
 }
 
-@media (min-width: 100rem) { .live .sheet { height: max(21rem, calc(100svh - 17rem)); } }
+@media (min-width: 100rem) { .live .sheet { height: max(21rem, calc(100svh - 20.5rem)); } }
 
 /* find it yourself */
 .find { background: var(--glaze); color: var(--ink); padding: clamp(3rem, 8vw, 6.5rem) var(--edge); display: grid; gap: 1.25rem; scroll-margin-top: 0; }
@@ -106,7 +107,7 @@ footer a { overflow-wrap: anywhere; }
 .replay .head { padding: 0 var(--edge); display: grid; gap: 1.25rem 3rem; }
 .replay .sheet { height: clamp(26rem, 68svh, 44rem); }
 .tell { display: grid; gap: 0.6rem; max-width: 66ch; align-content: start; min-height: 17rem; }
-.replay > .read { padding: 0 var(--edge) clamp(2.5rem, 6vw, 4rem); min-height: 7rem; }
+.replay > .read { padding: 0 var(--edge); min-height: 5.5rem; }
 @media (min-width: 62rem) { .replay .head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } .tell { min-height: 11.5rem; } }
 
 /* score */
@@ -119,7 +120,7 @@ footer a { overflow-wrap: anywhere; }
 .chart th, .chart td { text-align: left; font-weight: 400; padding: 0.45rem 0.6rem 0.45rem 0; vertical-align: middle; }
 .chart thead th { font-weight: 700; } .chart small { display: block; color: var(--ink-dim); font-size: 0.875rem; }
 .chart tbody td { white-space: nowrap; }
-.chart i { display: inline-block; height: 1.35rem; max-width: calc(100% - 3.2rem); min-width: 1px; vertical-align: middle; margin-right: 0.45rem; }
+.chart i { display: inline-block; height: 1.35rem; width: calc((100% - 3.2rem) * var(--v)); min-width: 1px; vertical-align: middle; margin-right: 0.45rem; }
 .chart i.k-p { background: #d98f12; } .chart i.k-c { background: #8b7b70; }
 .chart figcaption { color: var(--ink-dim); font-size: 0.9375rem; padding-top: 0.75rem; }
 
@@ -138,13 +139,13 @@ footer a { overflow-wrap: anywhere; }
 .results caption { text-align: left; color: var(--ink-dim); padding-bottom: 0.75rem; }
 .results th, .results td { text-align: right; padding: 0.55rem 0 0.55rem 1.25rem; border-top: 1px solid rgb(37 27 21 / 0.25); font-weight: 400; vertical-align: top; }
 .results th:first-child { text-align: left; padding-left: 0; } .results thead th { border: 0; font-weight: 700; vertical-align: bottom; }
-.results tr.ours { font-weight: 700; } .results tr.ours th { font-weight: 700; } .results small { display: block; font-size: 0.875rem; color: var(--ink-dim); font-weight: 400; white-space: nowrap; }
+.results tr.ours th, .results tr.ours td { font-weight: 700; } .results small { display: block; font-size: 0.875rem; color: var(--ink-dim); font-weight: 400; white-space: nowrap; }
 .failures { display: grid; gap: 2.25rem; }
 .failure { display: grid; gap: 0.6rem; min-width: 0; } .failure .sheet { height: 14rem; } .failure .read { color: var(--ink-dim); min-height: 1.5em; } .failure > p { max-width: 70ch; }
 .lost { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 1.25rem; padding: var(--edge); }
 
 @media (max-width: 30rem) {
-  .under { gap: 0.8rem; } .live .read { min-height: 0; }
+  .under { display: flex; flex-direction: column; gap: 0.8rem; } .say { display: contents; } .go { order: 2; } .live .read { order: 3; min-height: 0; }
   .stations { column-gap: 0.8rem; } .stations button { font-size: 0.9375rem; }
   .find { gap: 1rem; padding-top: 2rem; } .ask { font-size: 1.125rem; } .answer { gap: 1rem; }
   .go .button, .turn .button, .result .button { width: 100%; }
